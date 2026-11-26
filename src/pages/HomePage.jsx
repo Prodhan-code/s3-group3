@@ -1,0 +1,107 @@
+import { Link } from "react-router";
+import { useVendors } from "../hooks/useVendors.js";
+import { useVendor } from "../hooks/useVendor.js";
+import { useAuth } from "../hooks/useAuth.js";
+import { useCart } from "../hooks/useCart.js";
+import { Loading, ErrorMessage } from "../components/Status.jsx";
+import VendorCard from "../components/VendorCard.jsx";
+
+function TodaySpecialCard({ vendor, addToCart }) {
+  const { menu, loading, error } = useVendor(vendor.id);
+
+  if (loading) {
+    return <p className="muted">Loading {vendor.name} menu…</p>;
+  }
+
+  if (error) {
+    return (
+      <p className="field-error">
+        Could not load {vendor.name} menu: {error}
+      </p>
+    );
+  }
+
+  const item =
+    menu.find((menuItem) => menuItem.popular && menuItem.available) ??
+    menu.find((menuItem) => menuItem.available);
+
+  if (!item) return null;
+
+  return (
+    <article className="card">
+      <h3>{item.name}</h3>
+      <p className="muted">{vendor.name}</p>
+      <p className="muted">{item.description}</p>
+      <p className="price">RM {Number(item.price).toFixed(2)}</p>
+
+      <div className="special-actions">
+        <Link to={`/vendor/${vendor.id}`}>View menu</Link>
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            addToCart({
+              ...item,
+              vendorId: vendor.id,
+              vendorName: vendor.name,
+            })
+          }
+        >
+          Add to cart
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function HomePage() {
+  const { vendors, loading, error } = useVendors();
+  const { user } = useAuth();
+  const { addToCart } = useCart();
+
+  if (loading) return <Loading />;
+
+  if (error) {
+    return (
+      <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+    );
+  }
+
+  const displayName =
+    user?.displayName || user?.email?.split("@")[0] || "there";
+
+  return (
+    <main className="container">
+      {user && <h2 className="welcome-title">Hi, {displayName} 👋</h2>}
+
+      <section className="special-section">
+        <h2 className="section-title">Today’s Special</h2>
+        <div className="grid">
+          {vendors.map((vendor) => (
+            <TodaySpecialCard
+              key={vendor.id}
+              vendor={vendor}
+              addToCart={addToCart}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="section-title">Choose a vendor</h2>
+
+        {vendors.length === 0 ? (
+          <p className="muted">No vendors found.</p>
+        ) : (
+          <div className="vendor-grid">
+            {vendors.map((vendor) => (
+              <VendorCard key={vendor.id} vendor={vendor} />
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}
+
+export default HomePage;
