@@ -1,19 +1,26 @@
-import { NavLink, useNavigate } from 'react-router'
-import { useAuth } from '../hooks/useAuth.js'
-import { useCart } from '../hooks/useCart.js'
+import { NavLink, useNavigate } from "react-router";
+import { useAuth } from "../hooks/useAuth.js";
+import { useCart } from "../hooks/useCart.js";
 
 function Header() {
-  const { count } = useCart()
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
+  const { count } = useCart();
+  const { user, profile, role, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const userRole = role ?? profile?.role;
+  const userName =
+    profile?.displayName ??
+    profile?.name ??
+    user?.displayName ??
+    user?.email?.split("@")[0];
 
   async function handleLogout() {
-    await logout()
-    navigate('/')
+    await logout();
+    navigate("/");
   }
 
   function linkClass({ isActive }) {
-    return isActive ? 'link active' : 'link'
+    return isActive ? "link active" : "link";
   }
 
   return (
@@ -24,22 +31,49 @@ function Header() {
         <NavLink to="/" end className={linkClass}>
           Vendors
         </NavLink>
+
         <NavLink to="/orders" className={linkClass}>
           My Orders
         </NavLink>
+
         <NavLink
           to="/cart"
           className={({ isActive }) =>
-            isActive ? 'link cart active' : 'link cart'
+            isActive ? "link cart active" : "link cart"
           }
         >
           Cart <span className="badge">{count}</span>
         </NavLink>
 
+        {userRole === "vendor" && (
+          <NavLink to="/dashboard" className={linkClass}>
+            Dashboard
+          </NavLink>
+        )}
+
+        {userRole === "admin" && (
+          <NavLink to="/admin" className={linkClass}>
+            Admin
+          </NavLink>
+        )}
+
+        {userRole === "student" && (
+          <NavLink to="/become-vendor" className={linkClass}>
+            Sell food
+          </NavLink>
+        )}
+
         {user ? (
-          <button type="button" className="link" onClick={handleLogout}>
-            Log out
-          </button>
+          <>
+            <span className="header-greeting">
+              Hi, {userName}
+              {userRole && ` (${userRole})`}
+            </span>
+
+            <button type="button" className="link" onClick={handleLogout}>
+              Log out
+            </button>
+          </>
         ) : (
           <NavLink to="/login" className={linkClass}>
             Log in
@@ -47,7 +81,7 @@ function Header() {
         )}
       </nav>
     </header>
-  )
+  );
 }
 
-export default Header
+export default Header;

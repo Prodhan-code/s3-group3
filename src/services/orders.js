@@ -1,51 +1,55 @@
+import { createOrderItem } from "../features.js";
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   onSnapshot,
   query,
-  where,
   serverTimestamp,
-  writeBatch,
   updateDoc,
-  deleteDoc,
+  where,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../firebase.js";
 
-// One order per vendor in the cart, all in a single batch.
+export const STATUSES = ["Received", "Preparing", "Ready", "Collected"];
+
 export async function placeOrders(user, cart, details) {
   const byVendor = new Map();
 
   for (const line of cart) {
-    const lines = byVendor.get(line.item.vendorId) ?? [];
-    byVendor.set(line.item.vendorId, [...lines, line]);
+    const vendorId = line.item.vendorId;
+
+    if (!vendorId) {
+      throw new Error(`The item "${line.item.name}" has no vendor ID.`);
+    }
+
+    const lines = byVendor.get(vendorId) ?? [];
+    byVendor.set(vendorId, [...lines, line]);
   }
 
   const batch = writeBatch(db);
 
   for (const [vendorId, lines] of byVendor) {
     const vendorSnapshot = await getDoc(doc(db, "vendors", vendorId));
-    const vendorName =
-      vendorSnapshot.data()?.name ??
-      lines[0].item.vendorName ??
-      "Unknown vendor";
 
-    const ref = doc(collection(db, "orders"));
+    if (!vendorSnapshot.exists()) {
+      throw new Error(`Vendor "${vendorId}" could not be found.`);
+    }
 
-    batch.set(ref, {
+    const vendor = vendorSnapshot.data();
+    const orderRef = doc(collection(db, "orders"));
+
+    batch.set(orderRef, {
       studentUid: user.uid,
       studentName: details.name,
       mahallah: details.mahallah,
       pickupTime: details.pickupTime,
       vendorId,
-      vendorName,
-      items: lines.map(({ item, qty, note }) => ({
-        itemId: item.id,
-        name: item.name,
-        price: item.price,
-        qty,
-        note: note ?? "",
-      })),
+      vendorName: vendor.name ?? lines[0].item.vendorName ?? "Unknown vendor",
+      vendorOwnerUid: vendor.ownerUid ?? null,
+      items: lines.map(createOrderItem),
       total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
       status: "Received",
       createdAt: serverTimestamp(),
@@ -56,27 +60,52 @@ export async function placeOrders(user, cart, details) {
 }
 
 export function subscribeToMyOrders(uid, onData, onError) {
-  const q = query(collection(db, "orders"), where("studentUid", "==", uid));
+  const ordersQuery = query(
+    collection(db, "orders"),
+    where("studentUid", "==", uid),
+  );
 
   return onSnapshot(
-    q,
+    ordersQuery,
     (snapshot) => {
-      const orders = snapshot.docs.map((d) => ({
-        id: d.id,
-        ...d.data(),
+      const orders = snapshot.docs.map((orderDoc) => ({
+        id: orderDoc.id,
+        ...orderDoc.data(),
       }));
 
-      // Sort newest first here to avoid needing a composite Firestore index.
       orders.sort(
         (a, b) =>
-          (b.createdAt?.toMillis?.() ?? Date.now()) -
-          (a.createdAt?.toMillis?.() ?? Date.now()),
+          (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0),
       );
 
       onData(orders);
     },
     onError,
   );
+}
+
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const ordersQuery = query(
+    collection(db, "orders"),
+    where("vendorOwnerUid", "==", ownerUid),
+  );
+
+  return onSnapshot(
+    ordersQuery,
+    (snapshot) => {
+      const orders = snapshot.docs.map((orderDoc) => ({
+        id: orderDoc.id,
+        ...orderDoc.data(),
+      }));
+
+      onData(orders);
+    },
+    onError,
+  );
+}
+
+export function updateOrderStatus(orderId, status) {
+  return updateDoc(doc(db, "orders", orderId), { status });
 }
 
 export function changePickupTime(orderId, pickupTime) {
