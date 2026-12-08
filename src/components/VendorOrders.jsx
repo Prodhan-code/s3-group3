@@ -42,7 +42,7 @@ function VendorOrders({ ownerUid }) {
                       className="muted"
                       key={`${order.id}-note-${item.itemId ?? index}`}
                     >
-                      {item.name}: {note}
+                      {item.name}, Note: {note}
                     </p>
                   ) : null;
                 })}

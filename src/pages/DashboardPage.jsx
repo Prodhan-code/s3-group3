@@ -1,17 +1,19 @@
+// Feature: Opening hours and sold out
+// Owner: 2411147
+
 import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
 import { useSubscription } from "../hooks/useSubscription.js";
-import {
-  subscribeToMyVendor,
-  setVendorOpen,
-} from "../services/vendors.js";
+import { subscribeToMyVendor, setVendorOpen } from "../services/vendors.js";
 import VendorOrders from "../components/VendorOrders.jsx";
 import MenuManager from "../components/MenuManager.jsx";
 import { Loading } from "../components/Status.jsx";
+import ShopHoursEditor from "../features/opening_hours_sold_out/ShopHoursEditor.jsx";
 
 function DashboardPage() {
   const { user } = useAuth();
+
   const {
     data: vendor,
     loading,
@@ -53,7 +55,7 @@ function DashboardPage() {
   }
 
   return (
-    <main className="container">
+    <main className="container dashboard-page">
       <h2 className="section-title">{vendor.name} dashboard</h2>
 
       <section className="card">
@@ -66,10 +68,17 @@ function DashboardPage() {
           Open now
         </label>
 
-        {message && <p role="alert">{message}</p>}
+        {message && (
+          <p className="field-error" role="alert">
+            {message}
+          </p>
+        )}
       </section>
 
+      <ShopHoursEditor vendorId={vendor.id} openHours={vendor.openHours} />
+
       <VendorOrders ownerUid={user.uid} />
+
       <MenuManager vendorId={vendor.id} />
     </main>
   );

@@ -56,24 +56,41 @@ service cloud.firestore {
           && request.resource.data.approved == false
         );
 
-      allow update: if isAdmin()
-        || (
-          signedIn()
-          && resource.data.ownerUid == request.auth.uid
-          && request.resource.data.approved == resource.data.approved
-          && request.resource.data.ownerUid == resource.data.ownerUid
-        );
+      // Feature: Opening hours and sold out · Owner: 2411147
+      // The shop owner can edit openHours. Admins can still approve or reject
+      // applications, but cannot change the opening hours.
+      allow update: if (
+        isAdmin()
+        && !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny(['openHours'])
+      ) || (
+        signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.approved == resource.data.approved
+        && request.resource.data.ownerUid == resource.data.ownerUid
+      );
 
       allow delete: if isAdmin();
 
       match /menu/{itemId} {
         allow read: if true;
 
-        allow write: if isAdmin()
+        // The shop owner can set soldOut. Admins cannot change soldOut
+        // or the paired available field.
+        allow create, delete: if isAdmin()
           || (
             signedIn()
             && vendorOwner(vendorId) == request.auth.uid
           );
+
+        allow update: if (
+          isAdmin()
+          && !request.resource.data.diff(resource.data)
+            .affectedKeys().hasAny(['soldOut', 'available'])
+        ) || (
+          signedIn()
+          && vendorOwner(vendorId) == request.auth.uid
+        );
       }
     }
 
