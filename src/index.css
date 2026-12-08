@@ -708,3 +708,61 @@ a.card {
   padding: 0.3rem 0.8rem;
   font-size: 0.85rem;
 }
+
+/* Feature: Opening hours and sold out · Owner: 2411147 */
+.dashboard-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.dashboard-page > .dash-grid {
+  margin-top: 0;
+}
+
+.dashboard-page input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--green);
+  vertical-align: middle;
+}
+
+.vendor-order {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #e4e7eb;
+}
+
+.vendor-order:last-child {
+  border-bottom: 0;
+}
+
+.vendor-order-info p {
+  margin: 0.25rem 0;
+}
+
+.vendor-order-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* Feature: Opening hours and sold out · Owner: 2411147 */
+.dash-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+}
+
+.dash-grid > * {
+  min-width: 0;
+}
+
+.dash-grid > .card.cart-list {
+  padding: 0.5rem 1rem;
+}
+
+.dash-grid .cart-line {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem;
+}

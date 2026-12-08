@@ -1,22 +1,38 @@
 import { memo } from "react";
+// Feature: Opening hours and sold out
+// Owner: 2411147
+import { isItemSoldOut } from "../features/opening_hours_sold_out/featureService.js";
+
 function MenuItemCard({ item, onAdd }) {
+  const soldOut = isItemSoldOut(item);
+
   return (
     <article className="card menu-card">
       <div className="thumb" aria-hidden="true">
         {item.name.charAt(0)}
       </div>
+
       <p className="tag">{item.category}</p>
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>
-      <p className="price">RM {item.price.toFixed(2)}</p>
+      <p className="price">RM {Number(item.price).toFixed(2)}</p>
+
+      {soldOut && (
+        <p className="status closed" role="status">
+          Sold out
+        </p>
+      )}
+
       <button
         className="btn"
-        disabled={!item.available}
+        type="button"
+        disabled={soldOut}
         onClick={() => onAdd(item)}
       >
-        {item.available ? "Add to cart" : "Sold out"}
+        {soldOut ? "Sold out" : "Add to cart"}
       </button>
     </article>
   );
 }
+
 export default memo(MenuItemCard);
