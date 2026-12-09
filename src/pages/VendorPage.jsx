@@ -3,6 +3,7 @@ import { useVendor } from "../hooks/useVendor.js";
 import { useCart } from "../hooks/useCart.js";
 import MenuList from "../components/MenuList.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
+import VendorPromoBanner from "../features/promotions/VendorPromoBanner.jsx";
 
 function VendorPage() {
   const { id } = useParams();
@@ -42,6 +43,8 @@ function VendorPage() {
         <p className="muted">
           {vendor.location} · {vendor.openHours}
         </p>
+
+        <VendorPromoBanner vendorId={id} />
 
         <MenuList items={items} onAdd={addToCart} />
       </section>

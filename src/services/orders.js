@@ -15,7 +15,7 @@ import { db } from "../firebase.js";
 
 export const STATUSES = ["Received", "Preparing", "Ready", "Collected"];
 
-export async function placeOrders(user, cart, details) {
+export async function placeOrders(user, cart, details, activeDiscount = null) {
   const byVendor = new Map();
 
   for (const line of cart) {
@@ -40,6 +40,19 @@ export async function placeOrders(user, cart, details) {
 
     const vendor = vendorSnapshot.data();
     const orderRef = doc(collection(db, "orders"));
+    const subtotal = lines.reduce(
+      (sum, { item, qty }) => sum + item.price * qty,
+      0,
+    );
+    const appliesToThisVendor =
+      activeDiscount && activeDiscount.vendorId === vendorId;
+    const discountAmount = appliesToThisVendor
+      ? Math.min(subtotal, Number(activeDiscount.discountAmount) || 0)
+      : 0;
+    const finalTotal = Math.max(
+      0,
+      Math.round((subtotal - discountAmount) * 100) / 100,
+    );
 
     batch.set(orderRef, {
       studentUid: user.uid,
@@ -50,7 +63,10 @@ export async function placeOrders(user, cart, details) {
       vendorName: vendor.name ?? lines[0].item.vendorName ?? "Unknown vendor",
       vendorOwnerUid: vendor.ownerUid ?? null,
       items: lines.map(createOrderItem),
-      total: lines.reduce((sum, { item, qty }) => sum + item.price * qty, 0),
+      subtotal,
+      discountAmount,
+      promoCode: appliesToThisVendor ? activeDiscount.code : null,
+      total: finalTotal,
       status: "Received",
       createdAt: serverTimestamp(),
     });
