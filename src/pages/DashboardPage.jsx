@@ -10,6 +10,7 @@ import VendorOrders from "../components/VendorOrders.jsx";
 import MenuManager from "../components/MenuManager.jsx";
 import { Loading } from "../components/Status.jsx";
 import ShopHoursEditor from "../features/opening_hours_sold_out/ShopHoursEditor.jsx";
+import VendorPromoManager from "../features/promotions/VendorPromoManager.jsx";
 
 function DashboardPage() {
   const { user } = useAuth();
@@ -76,6 +77,12 @@ function DashboardPage() {
       </section>
 
       <ShopHoursEditor vendorId={vendor.id} openHours={vendor.openHours} />
+      
+      <VendorPromoManager
+        vendorId={vendor.id}
+        vendorName={vendor.name}
+        ownerUid={user.uid}
+      />
 
       <VendorOrders ownerUid={user.uid} />
 

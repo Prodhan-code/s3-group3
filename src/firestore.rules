@@ -149,5 +149,24 @@ service cloud.firestore {
         && resource.data.status == 'Received'
         && withinFirstFiveMinutes();
     }
+
+    // Feature 10: Promotions (2417377 - Aubasani Bistro)
+    match /promos/{promoId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        || (
+          signedIn()
+          && request.resource.data.vendorId is string
+          && vendorOwner(request.resource.data.vendorId) == request.auth.uid
+        );
+
+      allow update, delete: if isAdmin()
+        || (
+          signedIn()
+          && vendorOwner(resource.data.vendorId) == request.auth.uid
+        );
+    }
+
   }
 }
