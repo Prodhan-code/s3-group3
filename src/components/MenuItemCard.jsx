@@ -2,6 +2,9 @@ import { memo } from "react";
 // Feature: Opening hours and sold out
 // Owner: 2411147
 import { isItemSoldOut } from "../features/opening_hours_sold_out/featureService.js";
+// Feature: Allergen and Halal Info
+// Owner: 2518745
+import AllergenBadges from "../features/allergens/AllergenBadges.jsx";
 
 function MenuItemCard({ item, onAdd }) {
   const soldOut = isItemSoldOut(item);
@@ -15,6 +18,7 @@ function MenuItemCard({ item, onAdd }) {
       <p className="tag">{item.category}</p>
       <h3>{item.name}</h3>
       <p className="muted">{item.description}</p>
+      <AllergenBadges item={item} />
       <p className="price">RM {Number(item.price).toFixed(2)}</p>
 
       {soldOut && (
