@@ -3,6 +3,7 @@ import { Loading, ErrorMessage } from "../components/Status.jsx";
 import OrderStatus from "../components/OrderStatus.jsx";
 import OrderActions from "../components/OrderActions.jsx";
 import { useMyOrders } from "../hooks/useMyOrders.js";
+import ReviewForm from "../components/ReviewForm.jsx";
 
 function formatPlacedDate(createdAt) {
   if (!createdAt) return "Just now";
@@ -106,6 +107,8 @@ function OrdersPage() {
                 <p className="price order-total">
                   Total: RM {Number(order.total ?? 0).toFixed(2)}
                 </p>
+
+                <ReviewForm key={order.id} order={order} />
               </li>
             );
           })}
