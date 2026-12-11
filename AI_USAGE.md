@@ -13,3 +13,25 @@
 - **What I asked for:** Help me add a vendor control for creating and managing promo codes, save them in a top-level `promos` collection in Firestore, let students view active promos and apply them at checkout, and set up the required security rules.
 - **What AI suggested:** It suggested building a promotions module (`promoService.js`, `VendorPromoManager.jsx`, `PromoCheckoutBox.jsx`, and `VendorPromoBanner.jsx`) to create, pause, or delete percentage and fixed-RM promo codes, display active promos on the shop page, validate and apply discounts in the cart, record promo details on orders, and restrict `promos` writes in `firestore.rules` to the shop’s owner.
 - **What I changed:** I adapted the imports and folder structure to match our `src/features/promotions/` convention, wired the components and discount logic into our existing `DashboardPage.jsx`, `VendorPage.jsx`, `CartPage.jsx`, and `orders.js` service, updated `firestore.rules` using our existing `vendorOwner` helper, and published the rules to Firebase Console.
+
+## Feature 7: Rating and Promotion
+
+- **Tool:** Claude
+- **What I asked for:** Help building my feature, Ratings & Reviews. After an order is collected, a student can give 1–5 stars and a short review, stored in a Firestore `reviews` collection. Only the student who collected the order can review it, and only once per order. I also asked for the Firestore security rules for it, a styled form component, where to add it in the app, and how to work on my own Git branch without touching teammates' work.
+- **What AI suggested:**
+    - *Kept:* using the order ID as the review's document ID (`reviews/{orderId}`),
+    which means a second review for the same order can't exist. I also kept
+    the rules that only allow creating a review (no editing or deleting),
+    check the stars are 1–5 and the comment is at most 200 characters, and
+    use a server timestamp.
+  - *Changed:* I added my rules as one new `match /reviews/{orderId}` block
+    after the `/promos` block. It uses the group's existing `signedIn()`
+    helper, and I didn't edit anyone else's rules. I put the form's styling in
+    its own `ReviewForm.css` so I wouldn't edit shared CSS files. I used
+    `ReviewForm` only inside `OrdersPage.jsx`, because `App.jsx` has no
+    `order` data.
+  - *Rejected:* changing order statuses from the student side. Our group's
+    rules already let only the vendor move an order to the next status, so I
+    left that as it is and used the existing `Collected` status as the
+    condition for reviewing.
+- **What I changed:** Claude's first version guessed that the order owner field was `userId` and the status was `collected` in lowercase. Our project actually uses `studentUid` and `Collected`. I caught it by sharing our existing Firestore rules and `OrdersPage.jsx`, and Claude updated the component and the rules. I then tested by posting a review on a collected order and checking that it saved in Firestore.
