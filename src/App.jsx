@@ -15,6 +15,8 @@ import CartPage from "./pages/CartPage.jsx";
 import OrdersPage from "./pages/OrdersPage.jsx";
 import BecomeVendorPage from "./pages/BecomeVendorPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+// 2416015 - Feature 9: Favourites Route
+import FavouritesPage from "./features/favourites/FavouritesPage.jsx";
 
 const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
@@ -34,6 +36,7 @@ function App() {
                 <Route path="register" element={<RegisterPage />} />
 
                 <Route element={<ProtectedRoute />}>
+                  <Route path="favourites" element={<FavouritesPage />} />
                   <Route path="cart" element={<CartPage />} />
                   <Route path="orders" element={<OrdersPage />} />
                   <Route path="become-vendor" element={<BecomeVendorPage />} />

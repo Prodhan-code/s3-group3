@@ -20,3 +20,10 @@
 - **What I asked:** I asked for help on how to structure my allergen and halal info feature inside the group project, how to let vendors pick dietary options when adding dishes, how to show badges and an allergen filter for students, and how to restrict edits in the database rules so only the shop owner can change their own items.
 - **What AI suggested:** It gave me sample React code for the dietary badges, allergen filter checkboxes, vendor selection inputs, and an example security rule checking shop ownership.
 - **What I changed:** I tailored the allergen choices and halal labels to fit our campus stalls, made sure my code merged cleanly alongside my groupmate's sold-out feature without breaking older menu items that don't have dietary tags yet, and tested allowed versus blocked updates in the Firebase Rules Playground.
+
+## Feature 9: Favourites (2416015)
+
+- Tool: Gemini
+- What I asked for: Brainstorming and quick syntax/logic checks while implementing the Favourites feature (`users/{uid}/favourites`), toggling red favourite buttons on menu items across all vendors, and viewing saved dishes from a homepage button.
+- What AI suggested: Offered initial ideas for structuring Firestore subcollection listeners, toggling states, and checking `isUser(uid)` security rule patterns.
+- What I changed: Designed and implemented the Favourites feature across `src/features/favourites/` (`favouritesService.js`, `useFavourites.js`, `FavouriteButton.jsx`, and `FavouritesPage.jsx`), integrated the homepage button and menu card toggles across `App.jsx`, `HomePage.jsx`, `VendorPage.jsx`, `MenuList.jsx`, and `MenuItemCard.jsx` to fit existing hooks and styling, added the `users/{uid}/favourites` rule in `firestore.rules`, and manually tested everything in `npm run dev` before pushing to `feature-favourites`.

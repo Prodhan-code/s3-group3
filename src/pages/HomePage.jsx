@@ -1,12 +1,15 @@
+// 2416015 - Wired Feature 9 (Favourites) into HomePage
 import { Link } from "react-router";
 import { useVendors } from "../hooks/useVendors.js";
 import { useVendor } from "../hooks/useVendor.js";
 import { useAuth } from "../hooks/useAuth.js";
 import { useCart } from "../hooks/useCart.js";
+import { useFavourites } from "../features/favourites/useFavourites.js";
+import FavouriteButton from "../features/favourites/FavouriteButton.jsx";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import VendorCard from "../components/VendorCard.jsx";
 
-function TodaySpecialCard({ vendor, addToCart }) {
+function TodaySpecialCard({ vendor, addToCart, uid, isFavourited }) {
   const { menu, loading, error } = useVendor(vendor.id);
 
   if (loading) {
@@ -29,7 +32,18 @@ function TodaySpecialCard({ vendor, addToCart }) {
 
   return (
     <article className="card">
-      <h3>{item.name}</h3>
+      <div className="row" style={{ alignItems: "flex-start", gap: "0.5rem" }}>
+        <h3 style={{ margin: 0 }}>{item.name}</h3>
+        <FavouriteButton
+          uid={uid}
+          item={{
+            ...item,
+            shopId: vendor.id,
+            shopName: vendor.name,
+          }}
+          isFavourited={isFavourited(item.id)}
+        />
+      </div>
       <p className="muted">{vendor.name}</p>
       <p className="muted">{item.description}</p>
       <p className="price">RM {Number(item.price).toFixed(2)}</p>
@@ -58,6 +72,7 @@ function HomePage() {
   const { vendors, loading, error } = useVendors();
   const { user } = useAuth();
   const { addToCart } = useCart();
+  const { uid, favourites, isFavourited } = useFavourites();
 
   if (loading) return <Loading />;
 
@@ -72,7 +87,24 @@ function HomePage() {
 
   return (
     <main className="container">
-      {user && <h2 className="welcome-title">Hi, {displayName} 👋</h2>}
+      <div className="row" style={{ marginBottom: "0.5rem" }}>
+        {user && (
+          <h2 className="welcome-title" style={{ margin: 0 }}>
+            Hi, {displayName} 👋
+          </h2>
+        )}
+        <Link
+          to="/favourites"
+          className="btn btn-small"
+          style={{
+            textDecoration: "none",
+            background: "#dc2626",
+            color: "#fff",
+          }}
+        >
+          ♥ Favourites ({favourites.length})
+        </Link>
+      </div>
 
       <section className="special-section">
         <h2 className="section-title">Today’s Special</h2>
@@ -82,6 +114,8 @@ function HomePage() {
               key={vendor.id}
               vendor={vendor}
               addToCart={addToCart}
+              uid={uid}
+              isFavourited={isFavourited}
             />
           ))}
         </div>
