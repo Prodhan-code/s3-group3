@@ -15,13 +15,12 @@ The React Compiler is not enabled on this template because of its impact on dev 
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
 
-
 # Group 03
 
-| Matric | Shop | Feature | Branch | Folder |
-|---|---|---|---|---|
-| 2411147 | Saruwar Café | Opening hours and sold out (12) | `feature-opening-hours-sold-out` | `src/features/opening_hours_sold_out/` |
-| 2417377 | Aubasani Bistro | Promotions (10) | `feature-promotions` | `src/features/promotions/` |
-| 2320619 | Roti Canai Ahmad | Ratings and reviews (7) |  |  |
-| 2416015 | BurgerCrysHappy | Favourites (9) |  |  |
-| 2518745 | Sedap Corner | Allergen and halal info (2) | `feature-allergens` | `src/features/allergens/` |
+| Matric  | Shop             | Feature                         | Branch                           | Folder                                 |
+| ------- | ---------------- | ------------------------------- | -------------------------------- | -------------------------------------- |
+| 2411147 | Saruwar Café     | Opening hours and sold out (12) | `feature-opening-hours-sold-out` | `src/features/opening_hours_sold_out/` |
+| 2417377 | Aubasani Bistro  | Promotions (10)                 | `feature-promotions`             | `src/features/promotions/`             |
+| 2320619 | Roti Canai Ahmad | Ratings and reviews (7)         |                                  |                                        |
+| 2416015 | BurgerCrysHappy  | Favourites (9)                  | `feature-favourites`             | `src/features/favourites/`             |
+| 2518745 | Sedap Corner     | Allergen and halal info (2)     | `feature-allergens`              | `src/features/allergens/`              |
