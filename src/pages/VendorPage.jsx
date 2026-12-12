@@ -1,7 +1,9 @@
+// 2416015 - Feature 9: Pass favourites state & vendor info to MenuList
 import { Link, useParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import { useCart } from "../hooks/useCart.js";
 import MenuList from "../components/MenuList.jsx";
+import { useFavourites } from "../features/favourites/useFavourites.js";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import VendorPromoBanner from "../features/promotions/VendorPromoBanner.jsx";
 
@@ -9,6 +11,7 @@ function VendorPage() {
   const { id } = useParams();
   const { vendor, menu, loading, error } = useVendor(id);
   const { addToCart } = useCart();
+  const { uid, isFavourited } = useFavourites();
 
   if (loading) return <Loading />;
 
@@ -46,7 +49,14 @@ function VendorPage() {
 
         <VendorPromoBanner vendorId={id} />
 
-        <MenuList items={items} onAdd={addToCart} />
+        <MenuList
+          items={items}
+          onAdd={addToCart}
+          uid={uid}
+          isFavourited={isFavourited}
+          shopId={id}
+          shopName={vendor.name}
+        />
       </section>
     </main>
   );

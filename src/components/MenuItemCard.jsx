@@ -5,8 +5,11 @@ import { isItemSoldOut } from "../features/opening_hours_sold_out/featureService
 // Feature: Allergen and Halal Info
 // Owner: 2518745
 import AllergenBadges from "../features/allergens/AllergenBadges.jsx";
+// Feature: Favourites
+// Owner: 2416015
+import FavouriteButton from "../features/favourites/FavouriteButton.jsx";
 
-function MenuItemCard({ item, onAdd }) {
+function MenuItemCard({ item, onAdd, uid, isFavourited, shopId, shopName }) {
   const soldOut = isItemSoldOut(item);
 
   return (
@@ -16,7 +19,22 @@ function MenuItemCard({ item, onAdd }) {
       </div>
 
       <p className="tag">{item.category}</p>
-      <h3>{item.name}</h3>
+
+      <div className="row" style={{ alignItems: "flex-start", gap: "0.5rem" }}>
+        <h3 style={{ margin: 0 }}>{item.name}</h3>
+        {isFavourited && (
+          <FavouriteButton
+            uid={uid}
+            item={{
+              ...item,
+              shopId: item.vendorId || shopId || "",
+              shopName: item.vendorName || shopName || "",
+            }}
+            isFavourited={isFavourited(item.id)}
+          />
+        )}
+      </div>
+
       <p className="muted">{item.description}</p>
       <AllergenBadges item={item} />
       <p className="price">RM {Number(item.price).toFixed(2)}</p>
