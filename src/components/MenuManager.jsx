@@ -3,6 +3,10 @@ import { useSubscription } from "../hooks/useSubscription.js";
 // Feature: Opening hours and sold out
 // Owner: 2411147
 import SoldOutToggle from "../features/opening_hours_sold_out/SoldOutToggle.jsx";
+// Feature: Allergen and Halal Info
+// Owner: 2518745
+import AllergenFormFields from "../features/allergens/AllergenFormFields.jsx";
+import AllergenBadges from "../features/allergens/AllergenBadges.jsx";
 import {
   subscribeToMenu,
   addMenuItem,
@@ -15,6 +19,8 @@ const EMPTY = {
   price: "",
   category: "",
   photoUrl: "",
+  halal: "",
+  allergens: [],
 };
 
 function MenuManager({ vendorId }) {
@@ -54,14 +60,29 @@ function MenuManager({ vendorId }) {
     }
   }
 
+  function handleAllergenToggle(allergen) {
+    setValues((previous) => {
+      const exists = previous.allergens.includes(allergen);
+      return {
+        ...previous,
+        allergens: exists
+          ? previous.allergens.filter((a) => a !== allergen)
+          : [...previous.allergens, allergen],
+      };
+    });
+  }
+
   return (
     <div className="dash-grid">
       <ul className="card cart-list">
         {menu.map((item) => (
           <li key={item.id} className="cart-line">
-            <p className="cart-name">
-              {item.name} · RM {Number(item.price).toFixed(2)}
-            </p>
+            <div>
+              <p className="cart-name">
+                {item.name} · RM {Number(item.price).toFixed(2)}
+              </p>
+              <AllergenBadges item={item} />
+            </div>
 
             <SoldOutToggle vendorId={vendorId} item={item} />
 
@@ -93,6 +114,15 @@ function MenuManager({ vendorId }) {
             />
           ),
         )}
+
+        <AllergenFormFields
+          halal={values.halal}
+          allergens={values.allergens}
+          onHalalChange={(halal) =>
+            setValues((previous) => ({ ...previous, halal }))
+          }
+          onAllergenToggle={handleAllergenToggle}
+        />
 
         {error && (
           <p className="field-error" role="alert">
