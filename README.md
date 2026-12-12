@@ -24,4 +24,4 @@ If you are developing a production application, we recommend using TypeScript wi
 | 2417377 | Aubasani Bistro | Promotions (10) | `feature-promotions` | `src/features/promotions/` |
 | 2320619 | Roti Canai Ahmad | Ratings and reviews (7) |  |  |
 | 2416015 | BurgerCrysHappy | Favourites (9) |  |  |
-| 2518745 | Sedap Corner | Allergen and halal info (2) |  |  |
+| 2518745 | Sedap Corner | Allergen and halal info (2) | `feature-allergens` | `src/features/allergens/` |
