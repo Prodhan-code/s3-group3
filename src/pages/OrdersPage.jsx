@@ -3,7 +3,7 @@ import { Loading, ErrorMessage } from "../components/Status.jsx";
 import OrderStatus from "../components/OrderStatus.jsx";
 import OrderActions from "../components/OrderActions.jsx";
 import { useMyOrders } from "../hooks/useMyOrders.js";
-import ReviewForm from "../components/ReviewForm.jsx";
+import ReviewForm from "../features/ratings_reviews/ReviewForm.jsx";
 
 function formatPlacedDate(createdAt) {
   if (!createdAt) return "Just now";

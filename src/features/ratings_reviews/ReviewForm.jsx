@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "../firebase"; // adjust path to your firebase.js
+import { auth, db } from "../../firebase"; // src/firebase.js
+import "./ReviewForm.css";
 
 // Usage: <ReviewForm key={order.id} order={order} />
 // order needs: { id, studentUid, status }
@@ -49,23 +50,43 @@ export default function ReviewForm({ order }) {
   }
 
   if (!canReview) return null;
-  if (review === undefined) return <p>{error || "Loading review..."}</p>;
+
+  if (review === undefined) {
+    return (
+      <div className="review-box">
+        <p className={error ? "review-error" : "muted"}>
+          {error || "Loading review..."}
+        </p>
+      </div>
+    );
+  }
+
   if (review) {
     return (
-      <p>
-        Your review: {"★".repeat(review.rating)}
-        {"☆".repeat(5 - review.rating)} {review.comment}
-      </p>
+      <div className="review-box">
+        <p className="review-title">Your review</p>
+        <p
+          className="review-stars"
+          aria-label={`${review.rating} out of 5 stars`}
+        >
+          {"★".repeat(review.rating)}
+          {"☆".repeat(5 - review.rating)}
+        </p>
+        <p className="review-comment">{review.comment}</p>
+      </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div>
+    <form className="review-box" onSubmit={handleSubmit}>
+      <p className="review-title">How was your order?</p>
+
+      <div className="review-star-row">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             type="button"
+            className={`review-star${n <= rating ? " is-on" : ""}`}
             aria-label={`${n} star${n > 1 ? "s" : ""}`}
             aria-pressed={rating === n}
             onClick={() => setRating(n)}
@@ -74,17 +95,31 @@ export default function ReviewForm({ order }) {
           </button>
         ))}
       </div>
+
       <textarea
+        className="review-text"
         aria-label="Short review"
-        placeholder="How was your food?"
+        placeholder="Write a short review..."
         maxLength={200}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
       />
-      <button disabled={saving || !rating || !comment.trim()}>
-        {saving ? "Posting..." : "Post review"}
-      </button>
-      {error && <p role="alert">{error}</p>}
+
+      <div className="review-footer">
+        <span className="muted">{comment.length}/200</span>
+        <button
+          className="review-submit"
+          disabled={saving || !rating || !comment.trim()}
+        >
+          {saving ? "Posting..." : "Post review"}
+        </button>
+      </div>
+
+      {error && (
+        <p className="review-error" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }
