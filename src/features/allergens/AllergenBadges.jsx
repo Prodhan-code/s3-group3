@@ -5,14 +5,19 @@ import { HALAL_OPTIONS } from "./allergenConstants.js";
 
 function AllergenBadges({ item }) {
   const halalOption = HALAL_OPTIONS.find((opt) => opt.value === item.halal);
-  const allergens = Array.isArray(item.allergens) ? item.allergens : [];
+  const allergens = Array.isArray(item.allergens)
+    ? item.allergens.map((a) => String(a).trim()).filter(Boolean)
+    : [];
 
   if (!halalOption && allergens.length === 0) {
     return null;
   }
 
   return (
-    <div className="dietary-badges" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", margin: "0.4rem 0" }}>
+    <div
+      className="dietary-badges"
+      style={{display: "flex", flexWrap: "wrap", gap: "0.35rem", margin: "0.4rem 0"}}
+    >
       {halalOption && (
         <span
           className="tag"
