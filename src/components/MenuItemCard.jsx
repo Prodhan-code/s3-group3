@@ -13,16 +13,16 @@ function MenuItemCard({ item, onAdd, uid, isFavourited, shopId, shopName }) {
   const soldOut = isItemSoldOut(item);
 
   return (
-    <article className="card menu-card">
-      <div className="thumb" aria-hidden="true">
-        {item.name.charAt(0)}
-      </div>
-
-      <p className="tag">{item.category}</p>
-
-      <div className="row" style={{ alignItems: "flex-start", gap: "0.5rem" }}>
-        <h3 style={{ margin: 0 }}>{item.name}</h3>
-        {isFavourited && (
+    <article className="card menu-card" style={{ position: "relative" }}>
+      {isFavourited && (
+        <div
+          style={{
+            position: "absolute",
+            top: "12px",
+            right: "12px",
+            zIndex: 2,
+          }}
+        >
           <FavouriteButton
             uid={uid}
             item={{
@@ -32,7 +32,17 @@ function MenuItemCard({ item, onAdd, uid, isFavourited, shopId, shopName }) {
             }}
             isFavourited={isFavourited(item.id)}
           />
-        )}
+        </div>
+      )}
+
+      <div className="thumb" aria-hidden="true">
+        {item.name.charAt(0)}
+      </div>
+
+      <p className="tag">{item.category}</p>
+
+      <div className="row" style={{ alignItems: "flex-start", gap: "0.5rem" }}>
+        <h3 style={{ margin: 0 }}>{item.name}</h3>
       </div>
 
       <p className="muted">{item.description}</p>
