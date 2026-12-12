@@ -39,6 +39,11 @@ service cloud.firestore {
         );
 
       allow delete: if isAdmin();
+
+      // Feature: Favourites · Owner: 2416015
+      match /favourites/{favId} {
+        allow read, write: if isUser(uid);
+      }
     }
 
     match /vendors/{vendorId} {
@@ -83,10 +88,11 @@ service cloud.firestore {
             && vendorOwner(vendorId) == request.auth.uid
           );
 
+        // Feature: allergens owner 2518745
         allow update: if (
           isAdmin()
           && !request.resource.data.diff(resource.data)
-            .affectedKeys().hasAny(['soldOut', 'available'])
+            .affectedKeys().hasAny(['soldOut', 'available','halal', 'allergens'])
         ) || (
           signedIn()
           && vendorOwner(vendorId) == request.auth.uid
