@@ -31,21 +31,10 @@
 ## Feature 7: Rating and Promotion
 
 - **Tool:** Claude
-- **What I asked for:** Help building my feature, Ratings & Reviews. After an order is collected, a student can give 1–5 stars and a short review, stored in a Firestore `reviews` collection. Only the student who collected the order can review it, and only once per order. I also asked for the Firestore security rules for it, a styled form component, where to add it in the app, and how to work on my own Git branch without touching teammates' work.
+- **What I asked for:** Help building my feature, Ratings & Reviews. After an order is collected, a student can give 1–5 stars and a short review, stored in a Firestore `reviews` collection. Only the student who collected the order can review it, and only once per order. I also asked for the Firestore security rules for it, a styled form component, where to add it in the app, and how to work on my own Git branch without touching teammates' work, and, after a teammate's suggestion, a vendor view vendors see their customers' reviews and an overall rating.
 - **What AI suggested:**
-    - *Kept:* using the order ID as the review's document ID (`reviews/{orderId}`),
-    which means a second review for the same order can't exist. I also kept
-    the rules that only allow creating a review (no editing or deleting),
-    check the stars are 1–5 and the comment is at most 200 characters, and
-    use a server timestamp.
-  - *Changed:* I added my rules as one new `match /reviews/{orderId}` block
-    after the `/promos` block. It uses the group's existing `signedIn()`
-    helper, and I didn't edit anyone else's rules. I put the form's styling in
-    its own `ReviewForm.css` so I wouldn't edit shared CSS files. I used
-    `ReviewForm` only inside `OrdersPage.jsx`, because `App.jsx` has no
-    `order` data.
-  - *Rejected:* changing order statuses from the student side. Our group's
-    rules already let only the vendor move an order to the next status, so I
-    left that as it is and used the existing `Collected` status as the
-    condition for reviewing.
+    - *Kept:* using the order ID as the review's document ID
+    (`reviews/{orderId}`), so a second review for the same order can't exist.I also kept the rules that allow creating reviews only (no edits or deletes), check the rating is 1–5 and the comment is at most 200 characters, and use a server timestamp. For the overall rating I kept the idea of calculating the average with Firestore when the page loads, rather than storing it on the vendor document.
+  - *Changed:* I added my rules as one new `match /reviews/{orderId}` block and didn't edit anyone else's rules. My code lives in `src/features/ratings_reviews/`, with its own CSS file, to follow the group's structure. For the vendor view, I only added one component to `DashboardPage.jsx` and one to `VendorPage.jsx`, and saved `vendorId` on each review so vendors can list their own.
+  - *Rejected:* storing the average rating on the vendor document, because our rules only let the owner or an admin edit it, so students couldn't update it without changing my teammates' rules. I also rejected changing order statuses from the student side, because our rules already let only the vendor do that.
 - **What I changed:** Claude's first version guessed that the order owner field was `userId` and the status was `collected` in lowercase. Our project actually uses `studentUid` and `Collected`. I caught it by sharing our existing Firestore rules and `OrdersPage.jsx`, and Claude updated the component and the rules. I then tested by posting a review on a collected order and checking that it saved in Firestore.
