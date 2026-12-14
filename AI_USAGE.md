@@ -1,6 +1,6 @@
 # AI usage log
 
-## Feature 12: Opening hours and sold out
+## Feature 12: Opening hours and sold out (2411147)
 
 - **Tool:** Gemini
 - **What I asked for:** Help me add a vendor control for opening hours and sold-out menu items, save those values in Firestore, show the updates to students, security-rule requirements.
