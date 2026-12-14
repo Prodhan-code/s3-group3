@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import VendorRating from '../features/ratings_reviews/VendorRating.jsx'
 
 function VendorCard({ vendor }) {
   return (
@@ -9,6 +10,7 @@ function VendorCard({ vendor }) {
 
       <div>
         <h3>{vendor.name}</h3>
+       <VendorRating vendorId={vendor.id} /> 
         <p className="muted">{vendor.location}</p>
         <p className="muted">Open: {vendor.openHours}</p>
 
