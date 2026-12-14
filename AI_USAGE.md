@@ -7,7 +7,7 @@
 - **What AI suggested:** It suggested adding an opening-hours form to the vendor dashboard, a sold-out checkbox for each menu item, and Firestore update functions. It also suggested updating the menu cards so students can see sold-out items and cannot add them to their cart, and adjusting the rules so only the shop’s vendor can edit the feature data
 - **What I changed:** I adapted the suggested imports and folder path to match my project, connected the controls to my existing dashboard and menu manager, and kept the existing `available` field in sync with `soldOut`. I’m leaving offline support for the PWA work in Weeks 11–12.
 
-## Feature 10: Promotions
+## Feature 10: Promotions (2417377)
 
 - **Tool:** Gemini
 - **What I asked for:** Help me add a vendor control for creating and managing promo codes, save them in a top-level `promos` collection in Firestore, let students view active promos and apply them at checkout, and set up the required security rules.
