@@ -6,7 +6,8 @@ import MenuList from "../components/MenuList.jsx";
 import { useFavourites } from "../features/favourites/useFavourites.js";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import VendorPromoBanner from "../features/promotions/VendorPromoBanner.jsx";
-import VendorRating from "../features/ratings_reviews/VendorRating.jsx"; // 2320619 - Feature 7: Ratings and reviews
+import VendorRating from "../features/ratings_reviews/VendorRating.jsx"; // 2320619 - Feature 7: Ratings and 
+import VendorReviews from "../features/ratings_reviews/VendorReviews.jsx";
 
 function VendorPage() {
   const { id } = useParams();
@@ -60,6 +61,7 @@ function VendorPage() {
           shopId={id}
           shopName={vendor.name}
         />
+        <VendorReviews vendorId={id} />
       </section>
     </main>
   );
