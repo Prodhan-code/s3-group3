@@ -1,25 +1,26 @@
 import { useEffect, useState } from "react";
-import {
-  collection,
-  query,
-  where,
-  getAggregateFromServer,
-  average,
-  count,
-} from "firebase/firestore";
+import { collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "../../firebase";
 import "./ReviewForm.css";
 
 // Overall rating badge for one vendor, e.g. "★ 4.3 (12 reviews)"
 // Usage: <VendorRating vendorId={id} />
+// The average is calculated here from the vendor's reviews. A query that only
+// filters on vendorId needs no custom Firestore index.
 export default function VendorRating({ vendorId }) {
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
     let active = true;
     const q = query(collection(db, "reviews"), where("vendorId", "==", vendorId));
-    getAggregateFromServer(q, { avg: average("rating"), total: count() })
-      .then((snap) => active && setStats(snap.data()))
+    getDocs(q)
+      .then((snap) => {
+        if (!active) return;
+        const ratings = snap.docs.map((d) => Number(d.data().rating) || 0);
+        const total = ratings.length;
+        const avg = total ? ratings.reduce((a, b) => a + b, 0) / total : 0;
+        setStats({ avg, total });
+      })
       .catch((err) => console.error("Vendor rating failed:", err));
     return () => {
       active = false;
