@@ -10,22 +10,57 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    function userDoc() {
-      return /databases/$(database)/documents/users/$(request.auth.uid);
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
     }
 
     function isAdmin() {
       return signedIn()
-        && exists(userDoc())
-        && get(userDoc()).data.role == 'admin';
+        && exists(userPath(request.auth.uid))
+        && get(userPath(request.auth.uid)).data.role == 'admin';
     }
 
-    function vendorOwner(vendorId) {
-      return get(
-        /databases/$(database)/documents/vendors/$(vendorId)
-      ).data.ownerUid;
+    function vendorPath(vendorId) {
+      return /databases/$(database)/documents/vendors/$(vendorId);
     }
 
+    function isVendorOwner(vendorId) {
+      return signedIn()
+        && exists(vendorPath(vendorId))
+        && get(vendorPath(vendorId)).data.ownerUid == request.auth.uid;
+    }
+
+    function orderPath(orderId) {
+      return /databases/$(database)/documents/orders/$(orderId);
+    }
+
+    function isNextStatus() {
+      return (
+        resource.data.status == 'Received'
+        && request.resource.data.status == 'Preparing'
+      ) || (
+        resource.data.status == 'Preparing'
+        && request.resource.data.status == 'Ready'
+      ) || (
+        resource.data.status == 'Ready'
+        && request.resource.data.status == 'Collected'
+      );
+    }
+
+    function withinFirstFiveMinutes() {
+      return resource.data.createdAt != null
+        && request.time
+          < resource.data.createdAt + duration.value(5, 'm');
+    }
+
+    function mayReviewOrder(orderId) {
+      return signedIn()
+        && exists(orderPath(orderId))
+        && get(orderPath(orderId)).data.studentUid == request.auth.uid
+        && get(orderPath(orderId)).data.status == 'Collected';
+    }
+
+    // User profiles
     match /users/{uid} {
       allow read: if isUser(uid) || isAdmin();
 
@@ -40,8 +75,8 @@ service cloud.firestore {
 
       allow delete: if isAdmin();
 
-      // Feature: Favourites · Owner: 2416015
-      match /favourites/{favId} {
+      // Feature 9 · Favourites · owner 2416015
+      match /favourites/{itemId} {
         allow read, write: if isUser(uid);
       }
     }
@@ -49,10 +84,7 @@ service cloud.firestore {
     match /vendors/{vendorId} {
       allow read: if resource.data.approved == true
         || isAdmin()
-        || (
-          signedIn()
-          && resource.data.ownerUid == request.auth.uid
-        );
+        || isVendorOwner(vendorId);
 
       allow create: if isAdmin()
         || (
@@ -61,65 +93,28 @@ service cloud.firestore {
           && request.resource.data.approved == false
         );
 
-      // Feature: Opening hours and sold out · Owner: 2411147
-      // The shop owner can edit openHours. Admins can still approve or reject
-      // applications, but cannot change the opening hours.
-      allow update: if (
-        isAdmin()
-        && !request.resource.data.diff(resource.data)
-          .affectedKeys().hasAny(['openHours'])
-      ) || (
-        signedIn()
-        && resource.data.ownerUid == request.auth.uid
-        && request.resource.data.approved == resource.data.approved
-        && request.resource.data.ownerUid == resource.data.ownerUid
-      );
+      allow update: if isAdmin()
+        || (
+          isVendorOwner(vendorId)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.approved == resource.data.approved
+        );
 
       allow delete: if isAdmin();
 
       match /menu/{itemId} {
         allow read: if true;
 
-        // The shop owner can set soldOut. Admins cannot change soldOut
-        // or the paired available field.
-        allow create, delete: if isAdmin()
-          || (
-            signedIn()
-            && vendorOwner(vendorId) == request.auth.uid
-          );
+        // Feature 2 · Allergen and halal info · owner 2518745
+        // Feature 12 · Opening hours and sold out · owner 2411147
+        allow create, delete: if isAdmin() || isVendorOwner(vendorId);
 
-        // Feature: allergens owner 2518745
-        allow update: if (
-          isAdmin()
-          && !request.resource.data.diff(resource.data)
-            .affectedKeys().hasAny(['soldOut', 'available','halal', 'allergens'])
-        ) || (
-          signedIn()
-          && vendorOwner(vendorId) == request.auth.uid
-        );
+        allow update: if isAdmin()
+          || isVendorOwner(vendorId);
       }
     }
 
     match /orders/{orderId} {
-      function withinFirstFiveMinutes() {
-        return resource.data.createdAt != null
-          && request.time
-            < resource.data.createdAt + duration.value(5, 'm');
-      }
-
-      function isNextStatus() {
-        return (
-          resource.data.status == 'Received'
-          && request.resource.data.status == 'Preparing'
-        ) || (
-          resource.data.status == 'Preparing'
-          && request.resource.data.status == 'Ready'
-        ) || (
-          resource.data.status == 'Ready'
-          && request.resource.data.status == 'Collected'
-        );
-      }
-
       allow read: if signedIn()
         && (
           resource.data.studentUid == request.auth.uid
@@ -127,27 +122,26 @@ service cloud.firestore {
           || isAdmin()
         );
 
-      // Students can create orders for themselves with the correct shop owner.
       allow create: if signedIn()
         && request.resource.data.studentUid == request.auth.uid
         && request.resource.data.status == 'Received'
-        && request.resource.data.vendorOwnerUid
-          == vendorOwner(request.resource.data.vendorId);
+        && isVendorOwner(request.resource.data.vendorId)
+        && request.resource.data.vendorOwnerUid == request.auth.uid;
 
-      // A vendor can change only the status, and only to the next status.
+      // The shop owner can advance an order by one status at a time.
       allow update: if signedIn()
         && resource.data.vendorOwnerUid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['status'])
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['status'])
         && isNextStatus();
 
-      // Students can change only the pickup time, within five minutes.
+      // Students can change only the pickup time while the order is Received.
       allow update: if signedIn()
         && resource.data.studentUid == request.auth.uid
         && resource.data.status == 'Received'
         && withinFirstFiveMinutes()
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['pickupTime']);
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['pickupTime']);
 
       // Students can cancel only their own Received order within five minutes.
       allow delete: if signedIn()
@@ -156,23 +150,55 @@ service cloud.firestore {
         && withinFirstFiveMinutes();
     }
 
-    // Feature 10: Promotions (2417377 - Aubasani Bistro)
+    // Feature 10 · Promotions · owner 2417377
     match /promos/{promoId} {
       allow read: if true;
 
-      allow create: if isAdmin()
-        || (
-          signedIn()
-          && request.resource.data.vendorId is string
-          && vendorOwner(request.resource.data.vendorId) == request.auth.uid
-        );
+      allow create: if signedIn()
+        && isVendorOwner(request.resource.data.vendorId)
+        && request.resource.data.ownerUid == request.auth.uid;
 
-      allow update, delete: if isAdmin()
-        || (
-          signedIn()
-          && vendorOwner(resource.data.vendorId) == request.auth.uid
-        );
+      allow update: if signedIn()
+        && isVendorOwner(resource.data.vendorId)
+        && request.resource.data.vendorId == resource.data.vendorId
+        && request.resource.data.ownerUid == resource.data.ownerUid;
+
+      allow delete: if signedIn()
+        && isVendorOwner(resource.data.vendorId);
     }
 
+    // Feature 7 · Ratings and reviews · owner 2320619
+    // A student can submit one review for their own collected order.
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if mayReviewOrder(reviewId)
+        && request.resource.data.orderId == reviewId
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.vendorId
+          == get(orderPath(reviewId)).data.vendorId
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.keys().hasAll([
+          'orderId',
+          'studentUid',
+          'vendorId',
+          'rating',
+          'comment',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'orderId',
+          'studentUid',
+          'vendorId',
+          'rating',
+          'comment',
+          'createdAt'
+        ]);
+
+      allow update, delete: if false;
+    }
   }
 }
