@@ -1,3 +1,6 @@
+// Feature: Ratings and reviews
+// Owner: 2320619
+
 import { useEffect, useState } from "react";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../firebase"; // src/firebase.js
