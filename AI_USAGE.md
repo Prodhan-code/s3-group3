@@ -31,7 +31,7 @@
 ## Feature 7: Rating and Promotion
 
 - **Tool:** Claude
-- **What I asked for:** Help building my feature, Ratings & Reviews. After an order is collected, a student can give 1–5 stars and a short review, stored in a Firestore `reviews` collection. Only the student who collected the order can review it, and only once per order. I also asked for the Firestore security rules for it, a styled form component, where to add it in the app, and how to work on my own Git branch without touching teammates' work, and, after a teammate's suggestion, a vendor view vendors see their customers' reviews and an overall rating.
+- **What I asked for:** Help building my feature, Ratings & Reviews. After an order is collected, a student can give 1–5 stars and a short review, stored in a Firestore `reviews` collection. Only the student who collected the order can review it, and only once per order. I also asked for the Firestore security rules for it, a styled form component, where to add it in the app, and how to work on my own Git branch without touching teammates' work, and, after a teammate's suggestion, a vendor view vendors see their customers' reviews and an overall rating, reviews visible to students on the vendor page, and the rating shown on the vendor cards on the home page.
 - **What AI suggested:**
     - *Kept:* using the order ID as the review's document ID
     (`reviews/{orderId}`), so a second review for the same order can't exist.I also kept the rules that allow creating reviews only (no edits or deletes), check the rating is 1–5 and the comment is at most 200 characters, and use a server timestamp. For the overall rating I kept the idea of calculating the average with Firestore when the page loads, rather than storing it on the vendor document.
