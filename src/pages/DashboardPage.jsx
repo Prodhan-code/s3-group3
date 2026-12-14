@@ -11,6 +11,7 @@ import MenuManager from "../components/MenuManager.jsx";
 import { Loading } from "../components/Status.jsx";
 import ShopHoursEditor from "../features/opening_hours_sold_out/ShopHoursEditor.jsx";
 import VendorPromoManager from "../features/promotions/VendorPromoManager.jsx";
+import VendorReviews from "../features/ratings_reviews/VendorReviews.jsx"; // 2320619 - Feature 7: Ratings and reviews
 
 function DashboardPage() {
   const { user } = useAuth();
@@ -87,6 +88,7 @@ function DashboardPage() {
       <VendorOrders ownerUid={user.uid} />
 
       <MenuManager vendorId={vendor.id} />
+      <VendorReviews vendorId={vendor.id} /> 
     </main>
   );
 }

@@ -4,7 +4,7 @@ import { auth, db } from "../../firebase"; // src/firebase.js
 import "./ReviewForm.css";
 
 // Usage: <ReviewForm key={order.id} order={order} />
-// order needs: { id, studentUid, status }
+// order needs: { id, studentUid, vendorId, status }
 export default function ReviewForm({ order }) {
   const [review, setReview] = useState(undefined); // undefined = loading
   const [rating, setRating] = useState(0);
@@ -32,6 +32,7 @@ export default function ReviewForm({ order }) {
     const data = {
       orderId: order.id,
       studentUid: auth.currentUser.uid,
+      vendorId: order.vendorId,
       rating,
       comment: comment.trim(),
     };

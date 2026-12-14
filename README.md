@@ -21,6 +21,6 @@ If you are developing a production application, we recommend using TypeScript wi
 | ------- | ---------------- | ------------------------------- | -------------------------------- | -------------------------------------- |
 | 2411147 | Saruwar Café     | Opening hours and sold out (12) | `feature-opening-hours-sold-out` | `src/features/opening_hours_sold_out/` |
 | 2417377 | Aubasani Bistro  | Promotions (10)                 | `feature-promotions`             | `src/features/promotions/`             |
-| 2320619 | Roti Canai Ahmad | Ratings and reviews (7)         | `feature-ratings`         | `src/features/ratings_reviews/`        |
+| 2320619 | Roti Canai Ahmad | Ratings and reviews (7)         | `feature-ratings` `feature-ratings-vendor`         | `src/features/ratings_reviews/`        |
 | 2416015 | BurgerCrysHappy  | Favourites (9)                  | `feature-favourites`             | `src/features/favourites/`             |
 | 2518745 | Sedap Corner     | Allergen and halal info (2)     | `feature-allergens`              | `src/features/allergens/`              |

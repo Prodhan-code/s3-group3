@@ -85,3 +85,27 @@
   margin: 0;
   color: #b3261e;
 }
+
+.vendor-rating {
+  margin: 4px 0;
+  color: #f5a623;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.review-list {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-item {
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.review-item p {
+  margin: 0 0 4px;
+}
