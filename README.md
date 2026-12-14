@@ -24,3 +24,5 @@ If you are developing a production application, we recommend using TypeScript wi
 | 2320619 | Roti Canai Ahmad | Ratings and reviews (7)         | `feature-ratings` `feature-ratings-vendor`         | `src/features/ratings_reviews/`        |
 | 2416015 | BurgerCrysHappy  | Favourites (9)                  | `feature-favourites`             | `src/features/favourites/`             |
 | 2518745 | Sedap Corner     | Allergen and halal info (2)     | `feature-allergens`              | `src/features/allergens/`              |
+
+Hosting URL: https://capstone-team-alpha.web.app
