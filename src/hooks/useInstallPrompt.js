@@ -1,34 +1,59 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
-// Lab 9 B3: keep the install event, so our own button can open the install dialog.
+// Capture immediately when the bundle loads, before React mounts Header
+let savedPrompt = null
+const listeners = new Set()
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault()
+    savedPrompt = event
+    console.log('[PWA] beforeinstallprompt fired')
+    listeners.forEach((notify) => notify(savedPrompt))
+  })
+
+  window.addEventListener('appinstalled', () => {
+    savedPrompt = null
+    listeners.forEach((notify) => notify(null))
+  })
+}
+
 export function useInstallPrompt() {
-  const [promptEvent, setPromptEvent] = useState(null);
+  const [deferredPrompt, setDeferredPrompt] = useState(savedPrompt)
+  const [isInstalled, setIsInstalled] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true
+    )
+  })
 
   useEffect(() => {
-    function onBeforeInstall(e) {
-      e.preventDefault(); // stop the browser's mini-infobar; we decide when
-      setPromptEvent(e);
+    const sync = (nextPrompt) => {
+      setDeferredPrompt(nextPrompt)
+      if (!nextPrompt) setIsInstalled(true)
     }
 
-    function onInstalled() {
-      setPromptEvent(null); // installed: hide the button
-    }
-
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", onInstalled);
+    listeners.add(sync)
+    setDeferredPrompt(savedPrompt)
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
+      listeners.delete(sync)
+    }
+  }, [])
 
-  async function install() {
-    if (!promptEvent) return;
-    promptEvent.prompt(); // the browser's install dialog
-    await promptEvent.userChoice; // 'accepted' or 'dismissed' (works only once)
-    setPromptEvent(null);
+  const promptInstall = async () => {
+    if (!deferredPrompt) return false
+    deferredPrompt.prompt()
+    const { outcome } = await deferredPrompt.userChoice
+    savedPrompt = null
+    setDeferredPrompt(null)
+    return outcome === 'accepted'
   }
 
-  return { canInstall: promptEvent !== null, install };
+  return {
+    canInstall: Boolean(deferredPrompt) && !isInstalled,
+    isInstalled,
+    promptInstall,
+  }
 }

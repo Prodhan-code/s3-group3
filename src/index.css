@@ -767,8 +767,30 @@ a.card {
   gap: 0.75rem;
 }
 
-/* Lab 9 B3: Install app button */
 .install-btn {
-  font-weight: 700;
-  text-decoration: underline;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #00685e;
+  border-radius: 6px;
+  background-color: #00685e;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.install-btn:hover {
+  opacity: 0.9;
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .nav {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
 }
