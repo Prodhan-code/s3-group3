@@ -1,11 +1,13 @@
 import { NavLink, useNavigate } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
 import { useCart } from "../hooks/useCart.js";
+import { useInstallPrompt } from "../hooks/useInstallPrompt.js";
 
 function Header() {
   const { count } = useCart();
   const { user, profile, role, logout } = useAuth();
   const navigate = useNavigate();
+  const { canInstall, install } = useInstallPrompt();
 
   const userRole = role ?? profile?.role;
   const userName =
@@ -28,6 +30,12 @@ function Header() {
       <h1 className="logo">CampusEats</h1>
 
       <nav className="nav" aria-label="Main navigation">
+        {canInstall && (
+          <button type="button" className="link install-btn" onClick={install}>
+            Install app
+          </button>
+        )}
+
         <NavLink to="/" end className={linkClass}>
           Vendors
         </NavLink>
