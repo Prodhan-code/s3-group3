@@ -99,4 +99,4 @@ function RegisterPage() {
   );
 }
 
-export default RegisterPage;git status --short --branch
+export default RegisterPage;

@@ -43,12 +43,12 @@ export default defineConfig({
         runtimeCaching: [
           // Feature: Opening hours and sold out · owner 2411147
           {
-            urlPattern: ({ url }) =>
-              url.pathname === "/data/opening-hours-sold-out.json",
-            handler: "StaleWhileRevalidate",
-            options: {
-              cacheName: "opening-hours-sold-out-data",
-            },
+            urlPattern: ({ request, url }) =>
+              request.destination === "image" &&
+              !(
+                url.hostname === "www.google.com" &&
+                url.pathname === "/images/cleardot.gif"
+              ),
           },
 
           // Feature: Promotions · owner 2417377
