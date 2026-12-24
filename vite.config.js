@@ -43,12 +43,12 @@ export default defineConfig({
         runtimeCaching: [
           // Feature: Opening hours and sold out · owner 2411147
           {
-            urlPattern: ({ request, url }) =>
-              request.destination === "image" &&
-              !(
-                url.hostname === "www.google.com" &&
-                url.pathname === "/images/cleardot.gif"
-              ),
+            urlPattern: ({ url }) =>
+              url.pathname === "/data/opening-hours-sold-out.json",
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "opening-hours-sold-out-data",
+            },
           },
 
           // Feature: Promotions · owner 2417377
@@ -90,7 +90,12 @@ export default defineConfig({
 
           // App: menu photos
           {
-            urlPattern: ({ request }) => request.destination === "image",
+            urlPattern: ({ request, url }) =>
+              request.destination === "image" &&
+              !(
+                url.hostname === "www.google.com" &&
+                url.pathname === "/images/cleardot.gif"
+              ),
             handler: "CacheFirst",
             options: {
               cacheName: "menu-images",

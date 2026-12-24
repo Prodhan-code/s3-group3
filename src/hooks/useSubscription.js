@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react";
 
-// Reusable hook for Firestore subscription functions.
 export function useSubscription(subscribe, deps, initial = null) {
   const [data, setData] = useState(initial);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [fromCache, setFromCache] = useState(false);
+  // Owner: 2411147
 
   useEffect(() => {
-    // Wait until required values, such as a user ID, are available.
     if (deps.some((value) => value == null)) return;
 
     setLoading(true);
+    setError(null);
 
     const unsubscribe = subscribe(
       ...deps,
-      (value) => {
+      (value, metadata = {}) => {
         setData(value);
+        setFromCache(Boolean(metadata.fromCache));
         setLoading(false);
       },
       (err) => {
@@ -27,5 +29,5 @@ export function useSubscription(subscribe, deps, initial = null) {
     return unsubscribe;
   }, deps);
 
-  return { data, loading, error };
+  return { data, loading, error, fromCache };
 }

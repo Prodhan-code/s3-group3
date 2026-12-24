@@ -7,18 +7,18 @@ function SoldOutToggle({ vendorId, item }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  async function handleChange(event) {
+  function handleChange(event) {
     const soldOut = event.target.checked;
     setError("");
     setSaving(true);
 
-    try {
-      await updateItemSoldOut(vendorId, item.id, soldOut);
-    } catch (err) {
-      setError(`Could not update item: ${err.message}`);
-    } finally {
-      setSaving(false);
-    }
+    updateItemSoldOut(vendorId, item.id, soldOut)
+      .catch((err) => {
+        setError(`Could not update item: ${err.message}`);
+      })
+      .finally(() => {
+        setSaving(false);
+      });
   }
 
   return (
@@ -28,10 +28,16 @@ function SoldOutToggle({ vendorId, item }) {
           type="checkbox"
           checked={isItemSoldOut(item)}
           onChange={handleChange}
-          disabled={saving}
+          disabled={saving || item.pending}
         />{" "}
         Sold out
       </label>
+
+      {item.pending && (
+        <p className="pending-note" role="status">
+          Waiting to send.
+        </p>
+      )}
 
       {error && (
         <p className="field-error" role="alert">

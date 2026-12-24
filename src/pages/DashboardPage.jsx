@@ -1,6 +1,6 @@
 // Feature: Opening hours and sold out
 // Owner: 2411147
-
+import { useFeatureData } from "../features/opening_hours_sold_out/useFeatureData.js";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
@@ -16,22 +16,26 @@ import VendorReviews from "../features/ratings_reviews/VendorReviews.jsx"; // 23
 function DashboardPage() {
   const { user } = useAuth();
 
+  // Feature: Opening hours and sold out
+  // Owner: 2411147
   const {
     data: vendor,
     loading,
     error,
+    fromCache,
   } = useSubscription(subscribeToMyVendor, [user?.uid]);
 
+  const featureData = useFeatureData();
   const [message, setMessage] = useState("");
 
-  async function handleOpenChange(event) {
+  // Feature: Opening hours and sold out
+  // Owner: 2411147
+  function handleOpenChange(event) {
     setMessage("");
 
-    try {
-      await setVendorOpen(vendor.id, event.target.checked);
-    } catch (err) {
+    setVendorOpen(vendor.id, event.target.checked).catch((err) => {
       setMessage(`Could not update shop status: ${err.message}`);
-    }
+    });
   }
 
   if (loading) return <Loading />;
@@ -60,6 +64,18 @@ function DashboardPage() {
     <main className="container dashboard-page">
       <h2 className="section-title">{vendor.name} dashboard</h2>
 
+      {/* Feature: Opening hours and sold out · Owner: 2411147 */}
+      {fromCache && (
+        <p className="cache-note" role="status">
+          Saved copy from your last visit.
+        </p>
+      )}
+
+      {/* Feature: Opening hours and sold out · Owner: 2411147 */}
+      {featureData?.availabilityHelp && (
+        <p className="muted">{featureData.availabilityHelp}</p>
+      )}
+
       <section className="card">
         <label>
           <input
@@ -70,6 +86,13 @@ function DashboardPage() {
           Open now
         </label>
 
+        {/* Feature: Opening hours and sold out · Owner: 2411147 */}
+        {vendor.pending && (
+          <p className="pending-note" role="status">
+            Waiting to send.
+          </p>
+        )}
+
         {message && (
           <p className="field-error" role="alert">
             {message}
@@ -77,8 +100,13 @@ function DashboardPage() {
         )}
       </section>
 
-      <ShopHoursEditor vendorId={vendor.id} openHours={vendor.openHours} />
-      
+      {/* Feature: Opening hours and sold out · Owner: 2411147 */}
+      <ShopHoursEditor
+        vendorId={vendor.id}
+        openHours={vendor.openHours}
+        pending={vendor.pending}
+      />
+
       <VendorPromoManager
         vendorId={vendor.id}
         vendorName={vendor.name}
@@ -88,7 +116,7 @@ function DashboardPage() {
       <VendorOrders ownerUid={user.uid} />
 
       <MenuManager vendorId={vendor.id} />
-      <VendorReviews vendorId={vendor.id} /> 
+      <VendorReviews vendorId={vendor.id} />
     </main>
   );
 }
