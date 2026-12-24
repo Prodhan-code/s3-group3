@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { updateShopHours } from "./featureService.js";
 
-function ShopHoursEditor({ vendorId, openHours, pending = false }) {
+function ShopHoursEditor({ vendorId, openHours }) {
   const [hours, setHours] = useState(openHours ?? "");
   const [saving, setSaving] = useState(false);
+  const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -26,6 +27,7 @@ function ShopHoursEditor({ vendorId, openHours, pending = false }) {
     }
 
     setSaving(true);
+    setPending(true);
     setMessage("Saving opening hours…");
 
     updateShopHours(vendorId, cleanedHours)
@@ -38,6 +40,7 @@ function ShopHoursEditor({ vendorId, openHours, pending = false }) {
       })
       .finally(() => {
         setSaving(false);
+        setPending(false);
       });
   }
 

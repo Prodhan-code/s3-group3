@@ -27,15 +27,21 @@ function DashboardPage() {
 
   const featureData = useFeatureData();
   const [message, setMessage] = useState("");
+  const [openPending, setOpenPending] = useState(false);
 
   // Feature: Opening hours and sold out
   // Owner: 2411147
   function handleOpenChange(event) {
     setMessage("");
+    setOpenPending(true);
 
-    setVendorOpen(vendor.id, event.target.checked).catch((err) => {
-      setMessage(`Could not update shop status: ${err.message}`);
-    });
+    setVendorOpen(vendor.id, event.target.checked)
+      .catch((err) => {
+        setMessage(`Could not update shop status: ${err.message}`);
+      })
+      .finally(() => {
+        setOpenPending(false);
+      });
   }
 
   if (loading) return <Loading />;
@@ -87,7 +93,7 @@ function DashboardPage() {
         </label>
 
         {/* Feature: Opening hours and sold out · Owner: 2411147 */}
-        {vendor.pending && (
+        {openPending && (
           <p className="pending-note" role="status">
             Waiting to send.
           </p>
@@ -101,11 +107,7 @@ function DashboardPage() {
       </section>
 
       {/* Feature: Opening hours and sold out · Owner: 2411147 */}
-      <ShopHoursEditor
-        vendorId={vendor.id}
-        openHours={vendor.openHours}
-        pending={vendor.pending}
-      />
+      <ShopHoursEditor vendorId={vendor.id} openHours={vendor.openHours} />
 
       <VendorPromoManager
         vendorId={vendor.id}
