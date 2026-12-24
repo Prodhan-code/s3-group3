@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { updateShopHours } from "./featureService.js";
 
-function ShopHoursEditor({ vendorId, openHours }) {
+function ShopHoursEditor({ vendorId, openHours, pending = false }) {
   const [hours, setHours] = useState(openHours ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -13,7 +13,7 @@ function ShopHoursEditor({ vendorId, openHours }) {
     setHours(openHours ?? "");
   }, [openHours]);
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault();
     setMessage("");
     setError("");
@@ -26,15 +26,19 @@ function ShopHoursEditor({ vendorId, openHours }) {
     }
 
     setSaving(true);
+    setMessage("Saving opening hours…");
 
-    try {
-      await updateShopHours(vendorId, cleanedHours);
-      setMessage("Opening hours updated.");
-    } catch (err) {
-      setError(`Could not update opening hours: ${err.message}`);
-    } finally {
-      setSaving(false);
-    }
+    updateShopHours(vendorId, cleanedHours)
+      .then(() => {
+        setMessage("Opening hours updated.");
+      })
+      .catch((err) => {
+        setMessage("");
+        setError(`Could not update opening hours: ${err.message}`);
+      })
+      .finally(() => {
+        setSaving(false);
+      });
   }
 
   return (
@@ -59,7 +63,13 @@ function ShopHoursEditor({ vendorId, openHours }) {
         </p>
       )}
 
-      {message && (
+      {pending && (
+        <p className="pending-note" role="status">
+          Waiting to send.
+        </p>
+      )}
+
+      {message && !pending && (
         <p className="muted" role="status">
           {message}
         </p>

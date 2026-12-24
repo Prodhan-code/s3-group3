@@ -13,10 +13,13 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase.js";
 
+// Feature: Opening hours and sold out
+// Owner: 2411147
 function vendorFromDoc(vendorDoc) {
   return {
     id: vendorDoc.id,
     ...vendorDoc.data(),
+    pending: vendorDoc.metadata.hasPendingWrites,
   };
 }
 
@@ -25,7 +28,12 @@ export function subscribeToVendors(onData, onError) {
 
   return onSnapshot(
     q,
-    (snapshot) => onData(snapshot.docs.map(vendorFromDoc)),
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      onData(snapshot.docs.map(vendorFromDoc), {
+        fromCache: snapshot.metadata.fromCache,
+      });
+    },
     onError,
   );
 }
@@ -33,8 +41,11 @@ export function subscribeToVendors(onData, onError) {
 export function subscribeToVendor(vendorId, onData, onError) {
   return onSnapshot(
     doc(db, "vendors", vendorId),
+    { includeMetadataChanges: true },
     (snapshot) => {
-      onData(snapshot.exists() ? vendorFromDoc(snapshot) : null);
+      onData(snapshot.exists() ? vendorFromDoc(snapshot) : null, {
+        fromCache: snapshot.metadata.fromCache,
+      });
     },
     onError,
   );
@@ -43,14 +54,16 @@ export function subscribeToVendor(vendorId, onData, onError) {
 export function subscribeToMenu(vendorId, onData, onError) {
   return onSnapshot(
     collection(db, "vendors", vendorId, "menu"),
+    { includeMetadataChanges: true },
     (snapshot) => {
       const menu = snapshot.docs.map((menuDoc) => ({
         id: menuDoc.id,
         vendorId,
         ...menuDoc.data(),
+        pending: menuDoc.metadata.hasPendingWrites,
       }));
 
-      onData(menu);
+      onData(menu, { fromCache: snapshot.metadata.fromCache });
     },
     onError,
   );
@@ -72,7 +85,7 @@ export async function seedDemoData(vendors) {
 
 export function subscribeToMyVendor(uid, onData, onError) {
   if (!uid) {
-    onData(null);
+    onData(null, { fromCache: false });
     return () => {};
   }
 
@@ -84,8 +97,11 @@ export function subscribeToMyVendor(uid, onData, onError) {
 
   return onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snapshot) => {
-      onData(snapshot.empty ? null : vendorFromDoc(snapshot.docs[0]));
+      onData(snapshot.empty ? null : vendorFromDoc(snapshot.docs[0]), {
+        fromCache: snapshot.metadata.fromCache,
+      });
     },
     onError,
   );
@@ -122,12 +138,13 @@ export function subscribeToPendingVendors(onData, onError) {
 
   return onSnapshot(
     q,
+    { includeMetadataChanges: true },
     (snapshot) => {
       const pending = snapshot.docs
         .map(vendorFromDoc)
         .filter((vendor) => !vendor.rejected);
 
-      onData(pending);
+      onData(pending, { fromCache: snapshot.metadata.fromCache });
     },
     onError,
   );

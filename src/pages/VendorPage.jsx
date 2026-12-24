@@ -1,25 +1,44 @@
-// 2416015 - Feature 9: Pass favourites state & vendor info to MenuList
-import { Link, useParams } from "react-router";
+
 import { useVendor } from "../hooks/useVendor.js";
 import { useCart } from "../hooks/useCart.js";
 import MenuList from "../components/MenuList.jsx";
 import { useFavourites } from "../features/favourites/useFavourites.js";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import VendorPromoBanner from "../features/promotions/VendorPromoBanner.jsx";
-import VendorRating from "../features/ratings_reviews/VendorRating.jsx"; // 2320619 - Feature 7: Ratings and 
-import VendorReviews from "../features/ratings_reviews/VendorReviews.jsx";
+import VendorRating from "../features/ratings_reviews/VendorRating.jsx";
+import VendorReviews from "../features/ratings_reviews/VendorReviews.jsx";// 2416015 - Feature 9: Pass favourites state & vendor info to MenuList
+import { Link, useParams } from "react-router";
+// Feature: Opening hours and sold out
+// Owner: 2411147
+import { useFeatureData } from "../features/opening_hours_sold_out/useFeatureData.js";
 
 function VendorPage() {
+  // Feature: Opening hours and sold out
+  // Owner: 2411147
   const { id } = useParams();
-  const { vendor, menu, loading, error } = useVendor(id);
+  const {
+    vendor,
+    menu,
+    loading,
+    error,
+    fromCache,
+  } = useVendor(id);
+
   const { addToCart } = useCart();
   const { uid, isFavourited } = useFavourites();
+
+  // Feature: Opening hours and sold out
+  // Owner: 2411147
+  const featureData = useFeatureData();
 
   if (loading) return <Loading />;
 
   if (error) {
     return (
-      <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+      <ErrorMessage
+        message={error}
+        onRetry={() => window.location.reload()}
+      />
     );
   }
 
@@ -45,9 +64,22 @@ function VendorPage() {
         </p>
 
         <h2 className="section-title">{vendor.name}</h2>
+
         <p className="muted">
           {vendor.location} · {vendor.openHours}
         </p>
+
+        {/* Feature: Opening hours and sold out · Owner: 2411147 */}
+        {fromCache && (
+          <p className="cache-note" role="status">
+            Saved copy from your last visit.
+          </p>
+        )}
+
+        {/* Feature: Opening hours and sold out · Owner: 2411147 */}
+        {featureData?.availabilityHelp && (
+          <p className="muted">{featureData.availabilityHelp}</p>
+        )}
 
         <VendorRating vendorId={id} />
 
@@ -61,6 +93,7 @@ function VendorPage() {
           shopId={id}
           shopName={vendor.name}
         />
+
         <VendorReviews vendorId={id} title="Reviews" />
       </section>
     </main>
