@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import OrderStatus from "../components/OrderStatus.jsx";
@@ -19,7 +20,34 @@ function formatPlacedDate(createdAt) {
 }
 
 function OrdersPage() {
-  const { orders, loading, error } = useMyOrders();
+  // Feature: Offline student orders
+  // Owner: 2411147
+  const { orders, loading, error, fromCache } = useMyOrders();
+  const [syncError, setSyncError] = useState("");
+
+  // Feature: Offline student orders
+  // Owner: 2411147
+  useEffect(() => {
+    const savedError = sessionStorage.getItem("campuseats-order-sync-error");
+
+    if (savedError) {
+      setSyncError(savedError);
+      sessionStorage.removeItem("campuseats-order-sync-error");
+    }
+
+    function handleSyncError(event) {
+      setSyncError(event.detail);
+    }
+
+    window.addEventListener("campuseats-order-sync-error", handleSyncError);
+
+    return () => {
+      window.removeEventListener(
+        "campuseats-order-sync-error",
+        handleSyncError,
+      );
+    };
+  }, []);
 
   if (loading) return <Loading />;
   if (error) return <ErrorMessage message={error} />;
@@ -27,6 +55,19 @@ function OrdersPage() {
   return (
     <main className="container">
       <h2 className="section-title">My orders</h2>
+
+      {/* Feature: Offline student orders · Owner: 2411147 */}
+      {fromCache && (
+        <p className="cache-note" role="status">
+          Showing orders saved on this device.
+        </p>
+      )}
+
+      {syncError && (
+        <p className="field-error" role="alert">
+          {syncError}
+        </p>
+      )}
 
       {orders.length === 0 ? (
         <section className="card">
@@ -50,6 +91,14 @@ function OrdersPage() {
 
                   <div>
                     <OrderStatus status={order.status ?? "Received"} />
+
+                    {/* Feature: Offline student orders · Owner: 2411147 */}
+                    {order.pending && (
+                      <p className="pending-note" role="status">
+                        Order saved on this device. Waiting to send.
+                      </p>
+                    )}
+
                     {order.status === "Received" && (
                       <OrderActions order={order} />
                     )}

@@ -56,6 +56,7 @@ export default function FavouritesPage() {
                   className="btn"
                   onClick={() =>
                     addToCart({
+                      vendorOwnerUid: fav.vendorOwnerUid,
                       id: fav.menuItemId || fav.id,
                       vendorId: fav.shopId,
                       vendorName: fav.shopName,

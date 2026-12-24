@@ -8,13 +8,16 @@ import { useAuth } from "../hooks/useAuth.js";
 import { useCart } from "../hooks/useCart.js";
 import { placeOrders } from "../services/orders.js";
 
+// Feature: Offline student orders · Owner: 2411147
 function CartPage() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { cart, total, changeQty, removeFromCart, updateNote, clearCart } =
     useCart();
+
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [error, setError] = useState("");
+  const [placingOrder, setPlacingOrder] = useState(false);
 
   const discountResult = appliedPromo
     ? computeDiscountForCart(appliedPromo, cart)
@@ -22,12 +25,16 @@ function CartPage() {
   const discountAmount = discountResult?.eligible
     ? discountResult.discountAmount
     : 0;
-  const finalTotal = Math.max(0, Math.round((total - discountAmount) * 100) / 100);
+  const finalTotal = Math.max(
+    0,
+    Math.round((total - discountAmount) * 100) / 100,
+  );
 
   async function handlePlaceOrder(details) {
-    if (!user) return;
+    if (!user || placingOrder) return;
 
     setError("");
+    setPlacingOrder(true);
 
     const activeDiscount =
       appliedPromo && discountResult?.eligible
@@ -40,12 +47,40 @@ function CartPage() {
         : null;
 
     try {
-      await placeOrders(user, cart, details, activeDiscount);
+      // Feature: Offline student orders · Owner: 2411147
+      // Firestore queues the write locally; syncPromise reports a later server failure.
+      const { syncPromise } = await placeOrders(
+        user,
+        cart,
+        details,
+        activeDiscount,
+      );
+
+      if (syncPromise) {
+        syncPromise.catch((err) => {
+          const message = `Order sync failed: ${err.message}`;
+
+          try {
+            sessionStorage.setItem("campuseats-order-sync-error", message);
+          } catch {
+            // The Orders page can still show the event while this app session is open.
+          }
+
+          window.dispatchEvent(
+            new CustomEvent("campuseats-order-sync-error", {
+              detail: message,
+            }),
+          );
+        });
+      }
+
       clearCart();
       setAppliedPromo(null);
       navigate("/orders");
     } catch (err) {
       setError(`Could not place the order: ${err.message}`);
+    } finally {
+      setPlacingOrder(false);
     }
   }
 
@@ -66,7 +101,7 @@ function CartPage() {
           <ul className="cart-list">
             {cart.map((line) => (
               <CartItem
-                key={line.item.id}
+                key={`${line.item.vendorId ?? "no-vendor"}::${line.item.id}`}
                 line={line}
                 onChangeQty={changeQty}
                 onRemove={removeFromCart}
@@ -84,9 +119,12 @@ function CartPage() {
           />
 
           {discountAmount > 0 && (
-            <p className="muted" style={{ textAlign: "right", marginTop: "0.75rem" }}>
-              Subtotal: RM {total.toFixed(2)} · Discount ({appliedPromo.code}): −RM{" "}
-              {discountAmount.toFixed(2)}
+            <p
+              className="muted"
+              style={{ textAlign: "right", marginTop: "0.75rem" }}
+            >
+              Subtotal: RM {total.toFixed(2)} · Discount ({appliedPromo.code}):{" "}
+              −RM {discountAmount.toFixed(2)}
             </p>
           )}
 
@@ -106,8 +144,9 @@ function CartPage() {
             )}
 
             <CheckoutForm
-              defaultName={user?.displayName ?? ""}
+              defaultName={user.displayName ?? ""}
               onPlaceOrder={handlePlaceOrder}
+              busy={placingOrder}
             />
           </>
         ) : (

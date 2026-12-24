@@ -50,6 +50,7 @@ export async function toggleFavouriteItem(uid, item, isCurrentlyFavourited) {
       price: Number(item.price || 0),
       imageUrl: item.imageUrl || item.image || "",
       createdAt: serverTimestamp(),
+      vendorOwnerUid: item.vendorOwnerUid || "",
     });
   }
 }

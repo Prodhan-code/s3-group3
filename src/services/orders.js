@@ -3,7 +3,6 @@ import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   onSnapshot,
   query,
   serverTimestamp,
@@ -15,14 +14,23 @@ import { db } from "../firebase.js";
 
 export const STATUSES = ["Received", "Preparing", "Ready", "Collected"];
 
-export async function placeOrders(user, cart, details, activeDiscount = null) {
+// Feature: Offline student orders · Owner: 2411147
+export function placeOrders(user, cart, details, activeDiscount = null) {
+  if (!user?.uid) {
+    throw new Error("You must be logged in to place an order.");
+  }
+
+  if (!cart.length) {
+    throw new Error("Your cart is empty.");
+  }
+
   const byVendor = new Map();
 
   for (const line of cart) {
     const vendorId = line.item.vendorId;
 
     if (!vendorId) {
-      throw new Error(`The item "${line.item.name}" has no vendor ID.`);
+      throw new Error(`"${line.item.name}" is missing its vendor ID.`);
     }
 
     const lines = byVendor.get(vendorId) ?? [];
@@ -32,24 +40,31 @@ export async function placeOrders(user, cart, details, activeDiscount = null) {
   const batch = writeBatch(db);
 
   for (const [vendorId, lines] of byVendor) {
-    const vendorSnapshot = await getDoc(doc(db, "vendors", vendorId));
+    const firstItem = lines[0].item;
+    const vendorOwnerUid = firstItem.vendorOwnerUid;
 
-    if (!vendorSnapshot.exists()) {
-      throw new Error(`Vendor "${vendorId}" could not be found.`);
+    if (!vendorOwnerUid) {
+      throw new Error(
+        `Shop details for "${firstItem.vendorName ?? "this vendor"}" are missing. Open that vendor page while online, then add the item again.`,
+      );
     }
 
-    const vendor = vendorSnapshot.data();
+    if (lines.some((line) => line.item.vendorOwnerUid !== vendorOwnerUid)) {
+      throw new Error("The cart has inconsistent shop owner details.");
+    }
+
     const orderRef = doc(collection(db, "orders"));
     const subtotal = lines.reduce(
       (sum, { item, qty }) => sum + item.price * qty,
       0,
     );
+
     const appliesToThisVendor =
       activeDiscount && activeDiscount.vendorId === vendorId;
     const discountAmount = appliesToThisVendor
       ? Math.min(subtotal, Number(activeDiscount.discountAmount) || 0)
       : 0;
-    const finalTotal = Math.max(
+    const total = Math.max(
       0,
       Math.round((subtotal - discountAmount) * 100) / 100,
     );
@@ -60,19 +75,23 @@ export async function placeOrders(user, cart, details, activeDiscount = null) {
       mahallah: details.mahallah,
       pickupTime: details.pickupTime,
       vendorId,
-      vendorName: vendor.name ?? lines[0].item.vendorName ?? "Unknown vendor",
-      vendorOwnerUid: vendor.ownerUid ?? null,
+      vendorName: firstItem.vendorName ?? "Unknown vendor",
+      vendorOwnerUid,
       items: lines.map(createOrderItem),
       subtotal,
       discountAmount,
       promoCode: appliesToThisVendor ? activeDiscount.code : null,
-      total: finalTotal,
+      total,
       status: "Received",
       createdAt: serverTimestamp(),
     });
   }
 
-  await batch.commit();
+  // Feature: Offline student orders · Owner: 2411147
+  // Return now; Firestore applies the batch locally and syncs it when online.
+  const syncPromise = batch.commit();
+
+  return { syncPromise };
 }
 
 export function subscribeToMyOrders(uid, onData, onError) {
@@ -83,10 +102,12 @@ export function subscribeToMyOrders(uid, onData, onError) {
 
   return onSnapshot(
     ordersQuery,
+    { includeMetadataChanges: true },
     (snapshot) => {
       const orders = snapshot.docs.map((orderDoc) => ({
         id: orderDoc.id,
         ...orderDoc.data(),
+        pending: orderDoc.metadata.hasPendingWrites,
       }));
 
       orders.sort(
@@ -94,7 +115,9 @@ export function subscribeToMyOrders(uid, onData, onError) {
           (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0),
       );
 
-      onData(orders);
+      onData(orders, {
+        fromCache: snapshot.metadata.fromCache,
+      });
     },
     onError,
   );

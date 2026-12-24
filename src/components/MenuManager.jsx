@@ -3,6 +3,7 @@ import { useSubscription } from "../hooks/useSubscription.js";
 // Feature: Opening hours and sold out
 // Owner: 2411147
 import SoldOutToggle from "../features/opening_hours_sold_out/SoldOutToggle.jsx";
+import { useOnlineStatus } from "../hooks/useOnlineStatus.js";
 // Feature: Allergen and Halal Info
 // Owner: 2518745
 import AllergenFormFields from "../features/allergens/AllergenFormFields.jsx";
@@ -23,10 +24,13 @@ const EMPTY = {
   allergens: [],
 };
 
+// Feature: Offline menu updates · Owner: 2411147
 function MenuManager({ vendorId }) {
   const { data: menu = [] } = useSubscription(subscribeToMenu, [vendorId], []);
+  const online = useOnlineStatus();
   const [values, setValues] = useState(EMPTY);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   function handleChange(event) {
     setValues((previous) => ({
@@ -46,14 +50,29 @@ function MenuManager({ vendorId }) {
     }
 
     setError("");
+    setNotice("");
 
     try {
-      await addMenuItem(vendorId, {
+      const writePromise = addMenuItem(vendorId, {
         ...values,
         name: values.name.trim(),
         price,
         soldOut: false,
       });
+
+      if (!online) {
+        setValues(EMPTY);
+        setNotice("Saved on this device. It will sync when you reconnect.");
+
+        writePromise.catch((err) => {
+          console.error("Menu item could not sync:", err);
+          setNotice(`Could not sync the menu item: ${err.message}`);
+        });
+
+        return;
+      }
+
+      await writePromise;
       setValues(EMPTY);
     } catch (err) {
       setError(err.message);
@@ -127,6 +146,12 @@ function MenuManager({ vendorId }) {
         {error && (
           <p className="field-error" role="alert">
             {error}
+          </p>
+        )}
+
+        {notice && (
+          <p className="pending-note" role="status">
+            {notice}
           </p>
         )}
 

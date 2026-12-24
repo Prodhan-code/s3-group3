@@ -1,26 +1,29 @@
-import { Link } from 'react-router'
+import { Link } from "react-router";
 
-function SpecialInstructions({ itemId, note, onUpdateNote, user }) {
+// Feature: Offline student orders · Owner: 2411147
+function SpecialInstructions({ itemId, vendorId, note, onUpdateNote, user }) {
   if (!user) {
     return (
       <p className="cart-note muted">
         <Link to="/login">Log in to add notes</Link>
       </p>
-    )
+    );
   }
+
+  const inputId = `note-${vendorId}-${itemId}`;
 
   return (
     <div className="cart-note">
-      <label htmlFor={`note-${itemId}`}>Special instructions</label>
+      <label htmlFor={inputId}>Special instructions</label>
       <textarea
-        id={`note-${itemId}`}
+        id={inputId}
         rows="2"
         placeholder="For example: no mayonnaise, extra spicy"
         value={note}
-        onChange={(event) => onUpdateNote(itemId, event.target.value)}
+        onChange={(event) => onUpdateNote(itemId, vendorId, event.target.value)}
       />
     </div>
-  )
+  );
 }
 
-export default SpecialInstructions
+export default SpecialInstructions;

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { subscribeToVendor, subscribeToMenu } from "../services/vendors.js";
+
 // Feature: Opening hours and sold out
 // Owner: 2411147
 export function useVendor(vendorId) {
@@ -10,9 +11,15 @@ export function useVendor(vendorId) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!vendorId) return;
-
+    // Feature: Offline student orders · Owner: 2411147
+    // Clear the previous shop before loading the requested shop.
+    setVendor(undefined);
+    setMenu([]);
+    setVendorFromCache(false);
+    setMenuFromCache(false);
     setError(null);
+
+    if (!vendorId) return;
 
     const stopVendor = subscribeToVendor(
       vendorId,

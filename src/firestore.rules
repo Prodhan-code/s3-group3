@@ -81,10 +81,13 @@ service cloud.firestore {
       }
     }
 
-    match /vendors/{vendorId} {
+   match /vendors/{vendorId} {
       allow read: if resource.data.approved == true
         || isAdmin()
-        || isVendorOwner(vendorId);
+        || (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+        );
 
       allow create: if isAdmin()
         || (
@@ -122,11 +125,12 @@ service cloud.firestore {
           || isAdmin()
         );
 
-      allow create: if signedIn()
+     allow create: if signedIn()
         && request.resource.data.studentUid == request.auth.uid
         && request.resource.data.status == 'Received'
-        && isVendorOwner(request.resource.data.vendorId)
-        && request.resource.data.vendorOwnerUid == request.auth.uid;
+        && exists(vendorPath(request.resource.data.vendorId))
+        && get(vendorPath(request.resource.data.vendorId)).data.ownerUid
+          == request.resource.data.vendorOwnerUid;
 
       // The shop owner can advance an order by one status at a time.
       allow update: if signedIn()
@@ -143,11 +147,10 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data)
           .affectedKeys().hasOnly(['pickupTime']);
 
-      // Students can cancel only their own Received order within five minutes.
+      // Students can cancel their own order while it is still Received.
       allow delete: if signedIn()
         && resource.data.studentUid == request.auth.uid
-        && resource.data.status == 'Received'
-        && withinFirstFiveMinutes();
+        && resource.data.status == 'Received';
     }
 
     // Feature 10 · Promotions · owner 2417377

@@ -4,6 +4,7 @@ import Header from "./Header.jsx";
 import Footer from "./Footer.jsx";
 import { Loading } from "./Status.jsx";
 import OfflineBanner from "./OfflineBanner.jsx";
+import ReloadPrompt from "./ReloadPrompt.jsx";
 
 function Layout() {
   return (
@@ -14,6 +15,7 @@ function Layout() {
         <Outlet />
       </Suspense>
       <Footer />
+      <ReloadPrompt />
     </>
   );
 }
