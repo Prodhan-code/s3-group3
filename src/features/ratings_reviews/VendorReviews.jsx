@@ -8,7 +8,7 @@ import "./ReviewForm.css";
 
 // Dashboard section: overall rating + list of customer reviews
 // Usage: <VendorReviews vendorId={vendor.id} />
-export default function VendorReviews({ vendorId }) {
+export default function VendorReviews({ vendorId, title = "Customer reviews" }) {
   const [reviews, setReviews] = useState(null);
   const [error, setError] = useState("");
 
@@ -35,8 +35,8 @@ export default function VendorReviews({ vendorId }) {
   }, [vendorId]);
 
   return (
-    <section className="card">
-      <h3>Customer reviews</h3>
+    <section className="card reviews-section" id="reviews">
+      <h3>{title}</h3>
       <VendorRating vendorId={vendorId} />
 
       {error && <p className="field-error" role="alert">{error}</p>}

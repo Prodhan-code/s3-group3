@@ -61,7 +61,7 @@ function VendorPage() {
           shopId={id}
           shopName={vendor.name}
         />
-        <VendorReviews vendorId={id} />
+        <VendorReviews vendorId={id} title="Reviews" />
       </section>
     </main>
   );
