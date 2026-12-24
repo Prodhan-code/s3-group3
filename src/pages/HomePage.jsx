@@ -40,6 +40,8 @@ function TodaySpecialCard({ vendor, addToCart, uid, isFavourited }) {
             ...item,
             shopId: vendor.id,
             shopName: vendor.name,
+            // Feature: Offline student orders · Owner: 2411147
+            vendorOwnerUid: vendor.ownerUid,
           }}
           isFavourited={isFavourited(item.id)}
         />
@@ -58,6 +60,8 @@ function TodaySpecialCard({ vendor, addToCart, uid, isFavourited }) {
               ...item,
               vendorId: vendor.id,
               vendorName: vendor.name,
+              // Feature: Offline student orders · Owner: 2411147
+              vendorOwnerUid: vendor.ownerUid,
             })
           }
         >

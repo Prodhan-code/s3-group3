@@ -1,4 +1,5 @@
-
+// 2416015 - Feature 9: Pass favourites state & vendor info to MenuList
+import { Link, useParams } from "react-router";
 import { useVendor } from "../hooks/useVendor.js";
 import { useCart } from "../hooks/useCart.js";
 import MenuList from "../components/MenuList.jsx";
@@ -6,8 +7,7 @@ import { useFavourites } from "../features/favourites/useFavourites.js";
 import { Loading, ErrorMessage } from "../components/Status.jsx";
 import VendorPromoBanner from "../features/promotions/VendorPromoBanner.jsx";
 import VendorRating from "../features/ratings_reviews/VendorRating.jsx";
-import VendorReviews from "../features/ratings_reviews/VendorReviews.jsx";// 2416015 - Feature 9: Pass favourites state & vendor info to MenuList
-import { Link, useParams } from "react-router";
+import VendorReviews from "../features/ratings_reviews/VendorReviews.jsx";
 // Feature: Opening hours and sold out
 // Owner: 2411147
 import { useFeatureData } from "../features/opening_hours_sold_out/useFeatureData.js";
@@ -16,13 +16,7 @@ function VendorPage() {
   // Feature: Opening hours and sold out
   // Owner: 2411147
   const { id } = useParams();
-  const {
-    vendor,
-    menu,
-    loading,
-    error,
-    fromCache,
-  } = useVendor(id);
+  const { vendor, menu, loading, error, fromCache } = useVendor(id);
 
   const { addToCart } = useCart();
   const { uid, isFavourited } = useFavourites();
@@ -35,10 +29,7 @@ function VendorPage() {
 
   if (error) {
     return (
-      <ErrorMessage
-        message={error}
-        onRetry={() => window.location.reload()}
-      />
+      <ErrorMessage message={error} onRetry={() => window.location.reload()} />
     );
   }
 
@@ -50,10 +41,12 @@ function VendorPage() {
     );
   }
 
+  // Feature: Offline student orders · Owner: 2411147
   const items = menu.map((item) => ({
     ...item,
     vendorId: id,
     vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid,
   }));
 
   return (

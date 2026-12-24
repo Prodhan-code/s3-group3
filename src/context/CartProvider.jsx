@@ -4,7 +4,27 @@ import { useLocalStorage } from "../hooks/useLocalStorage.js";
 import { useAuth } from "../hooks/useAuth.js";
 
 const EMPTY_CART = [];
-const EMPTY_NOTES = {};
+const EMPTY_NOTES = [];
+
+// Feature: Offline student orders · Owner: 2411147
+function getCartLineKey(item) {
+  return `${item.vendorId ?? "no-vendor"}::${item.id}`;
+}
+
+function isSameCartLine(line, itemId, vendorId) {
+  return (
+    String(line.item.id) === String(itemId) &&
+    String(line.item.vendorId ?? "") === String(vendorId ?? "")
+  );
+}
+
+function hasAnotherVendorWithItemId(cart, itemId, vendorId) {
+  return cart.some(
+    (line) =>
+      String(line.item.id) === String(itemId) &&
+      String(line.item.vendorId ?? "") !== String(vendorId ?? ""),
+  );
+}
 
 function CartProvider({ children }) {
   const { user } = useAuth();
@@ -12,11 +32,7 @@ function CartProvider({ children }) {
   const [cart, setCart] = useLocalStorage("campuseats-cart", EMPTY_CART);
 
   const notesKey = user ? `ce-notes-${user.uid}` : "ce-notes-guest";
-  const [notes, setNotes] = useLocalStorage(
-    notesKey,
-    EMPTY_NOTES,
-    Boolean(user),
-  );
+  const [notes, setNotes] = useLocalStorage(notesKey, {}, Boolean(user));
 
   // Remove notes left in the old shared cart storage by the earlier version.
   useEffect(() => {
@@ -27,23 +43,36 @@ function CartProvider({ children }) {
 
   const cartWithNotes = useMemo(
     () =>
-      cart.map((line) => ({
-        ...line,
-        note: user ? (notes[line.item.id] ?? "") : "",
-      })),
+      cart.map((line) => {
+        const sameItemIdExistsAtAnotherVendor = hasAnotherVendorWithItemId(
+          cart,
+          line.item.id,
+          line.item.vendorId,
+        );
+
+        const lineNote = notes[getCartLineKey(line.item)];
+        const legacyNote = sameItemIdExistsAtAnotherVendor
+          ? ""
+          : notes[String(line.item.id)];
+
+        return {
+          ...line,
+          note: user ? (lineNote ?? legacyNote ?? "") : "",
+        };
+      }),
     [cart, notes, user],
   );
 
   const addToCart = useCallback(
     (item) => {
       setCart((currentCart) => {
-        const existingLine = currentCart.find(
-          (line) => line.item.id === item.id,
+        const existingLine = currentCart.find((line) =>
+          isSameCartLine(line, item.id, item.vendorId),
         );
 
         if (existingLine) {
           return currentCart.map((line) =>
-            line.item.id === item.id
+            isSameCartLine(line, item.id, item.vendorId)
               ? { ...line, item, qty: line.qty + 1 }
               : line,
           );
@@ -56,13 +85,20 @@ function CartProvider({ children }) {
   );
 
   const changeQty = useCallback(
-    (itemId, amount) => {
-      const existingLine = cart.find((line) => line.item.id === itemId);
+    (itemId, vendorId, amount) => {
+      const existingLine = cart.find((line) =>
+        isSameCartLine(line, itemId, vendorId),
+      );
 
       if (user && existingLine && existingLine.qty + amount <= 0) {
         setNotes((currentNotes) => {
           const updatedNotes = { ...currentNotes };
-          delete updatedNotes[itemId];
+          delete updatedNotes[getCartLineKey({ id: itemId, vendorId })];
+
+          if (!hasAnotherVendorWithItemId(cart, itemId, vendorId)) {
+            delete updatedNotes[String(itemId)];
+          }
+
           return updatedNotes;
         });
       }
@@ -70,7 +106,7 @@ function CartProvider({ children }) {
       setCart((currentCart) =>
         currentCart
           .map((line) =>
-            line.item.id === itemId
+            isSameCartLine(line, itemId, vendorId)
               ? { ...line, qty: line.qty + amount }
               : line,
           )
@@ -81,29 +117,34 @@ function CartProvider({ children }) {
   );
 
   const removeFromCart = useCallback(
-    (itemId) => {
+    (itemId, vendorId) => {
       setCart((currentCart) =>
-        currentCart.filter((line) => line.item.id !== itemId),
+        currentCart.filter((line) => !isSameCartLine(line, itemId, vendorId)),
       );
 
       if (user) {
         setNotes((currentNotes) => {
           const updatedNotes = { ...currentNotes };
-          delete updatedNotes[itemId];
+          delete updatedNotes[getCartLineKey({ id: itemId, vendorId })];
+
+          if (!hasAnotherVendorWithItemId(cart, itemId, vendorId)) {
+            delete updatedNotes[String(itemId)];
+          }
+
           return updatedNotes;
         });
       }
     },
-    [user, setCart, setNotes],
+    [cart, user, setCart, setNotes],
   );
 
   const updateNote = useCallback(
-    (itemId, note) => {
+    (itemId, vendorId, note) => {
       if (!user) return;
 
       setNotes((currentNotes) => ({
         ...currentNotes,
-        [itemId]: note,
+        [getCartLineKey({ id: itemId, vendorId })]: note,
       }));
     },
     [user, setNotes],
@@ -111,7 +152,7 @@ function CartProvider({ children }) {
 
   const clearCart = useCallback(() => {
     setCart(EMPTY_CART);
-    setNotes(EMPTY_NOTES);
+    setNotes({});
   }, [setCart, setNotes]);
 
   const value = useMemo(() => {

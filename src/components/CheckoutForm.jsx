@@ -12,7 +12,8 @@ const MAHALLAHS = [
   "Zubair",
 ];
 
-function CheckoutForm({ defaultName = "", onPlaceOrder }) {
+// Feature: Offline student orders · Owner: 2411147
+function CheckoutForm({ defaultName = "", onPlaceOrder, busy = false }) {
   const [values, setValues] = useState({
     name: defaultName,
     mahallah: "",
@@ -34,7 +35,7 @@ function CheckoutForm({ defaultName = "", onPlaceOrder }) {
     const foundErrors = validateCheckout(values);
     setErrors(foundErrors);
 
-    if (Object.keys(foundErrors).length === 0) {
+    if (Object.keys(foundErrors).length === 0 && !busy) {
       onPlaceOrder(values);
     }
   }
@@ -81,8 +82,8 @@ function CheckoutForm({ defaultName = "", onPlaceOrder }) {
       />
       {errors.pickupTime && <p className="field-error">{errors.pickupTime}</p>}
 
-      <button type="submit" className="btn">
-        Place order
+      <button type="submit" className="btn" disabled={busy}>
+        {busy ? "Saving order…" : "Place order"}
       </button>
     </form>
   );
