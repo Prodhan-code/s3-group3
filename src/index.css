@@ -562,12 +562,21 @@ a.card {
 
 /* Week 11: offline-first */
 .offline-banner {
+  margin: 0;
   padding: 0.6rem 1.5rem;
-  border-bottom: 1px solid #f0d6a8;
-  background: #fff4e0;
-  color: #7a4b00;
-  font-size: 0.95rem;
+  border-bottom: 1px solid #e0a800;
+  background: #fff7e0;
+  color: #5c4300;
+  font-size: 0.9rem;
   text-align: center;
+}
+
+.cache-note,
+.pending-note {
+  display: block;
+  margin: 0.5rem 0;
+  color: #7a4b00;
+  font-size: 0.9rem;
 }
 
 .pending-badge {
