@@ -3,21 +3,37 @@
 
 import { useEffect, useState } from "react";
 import { isPromoExpired, subscribeToVendorPromos } from "./promoService.js";
+import { usePromotionsData } from "./usePromotionsData.js";
 
 function VendorPromoBanner({ vendorId }) {
   const [promos, setPromos] = useState([]);
+  const [fromCache, setFromCache] = useState(false);
+  const featureData = usePromotionsData();
 
   useEffect(() => {
     if (!vendorId) return;
-    return subscribeToVendorPromos(vendorId, setPromos, () => {});
+    return subscribeToVendorPromos(
+      vendorId,
+      (list, cached) => {
+        setPromos(list);
+        setFromCache(cached);
+      },
+      () => {},
+    );
   }, [vendorId]);
 
   const activePromos = promos.filter((p) => p.active && !isPromoExpired(p));
   if (activePromos.length === 0) return null;
 
   return (
-    <div className="card" style={{ marginBottom: "1rem", borderLeft: "4px solid var(--green)" }}>
+    <div
+      className="card"
+      style={{ marginBottom: "1rem", borderLeft: "4px solid var(--green)" }}
+    >
       <strong>Active Promos</strong>
+      {fromCache && (
+        <p className="cache-note">Saved copy from your last connection.</p>
+      )}
       <ul className="order-items" style={{ marginTop: "0.4rem" }}>
         {activePromos.map((promo) => {
           const label =
@@ -38,6 +54,11 @@ function VendorPromoBanner({ vendorId }) {
           );
         })}
       </ul>
+      {featureData?.promotionsHelp && (
+        <p className="muted" style={{ marginTop: "0.4rem" }}>
+          {featureData.promotionsHelp}
+        </p>
+      )}
     </div>
   );
 }

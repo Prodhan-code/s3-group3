@@ -2,16 +2,22 @@
 // Owner: 2417377
 
 import { useEffect, useState } from "react";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import {
   createPromo,
   deletePromo,
   isPromoExpired,
   subscribeToVendorPromos,
   togglePromoActive,
+  validatePromoFields,
 } from "./promoService.js";
+import { usePromotionsData } from "./usePromotionsData.js";
 
 function VendorPromoManager({ vendorId, vendorName, ownerUid }) {
+  const online = useOnlineStatus();
+  const featureData = usePromotionsData();
   const [promos, setPromos] = useState([]);
+  const [fromCache, setFromCache] = useState(false);
   const [loading, setLoading] = useState(true);
   const [code, setCode] = useState("");
   const [discountType, setDiscountType] = useState("percent");
@@ -27,8 +33,9 @@ function VendorPromoManager({ vendorId, vendorName, ownerUid }) {
 
     const unsubscribe = subscribeToVendorPromos(
       vendorId,
-      (list) => {
+      (list, cached) => {
         setPromos(list);
+        setFromCache(cached);
         setLoading(false);
       },
       (err) => {
@@ -44,6 +51,35 @@ function VendorPromoManager({ vendorId, vendorName, ownerUid }) {
     event.preventDefault();
     setError("");
     setSuccess("");
+
+    if (!online) {
+      try {
+        validatePromoFields({ code, discountType, discountValue, minSpend });
+      } catch (err) {
+        setError(err.message);
+        return;
+      }
+
+      createPromo({
+        vendorId,
+        vendorName,
+        ownerUid,
+        code,
+        discountType,
+        discountValue,
+        minSpend,
+        expiresAt,
+        checkDuplicate: false,
+      }).catch((err) => setError(`Not sent: ${err.message}`));
+
+      setCode("");
+      setDiscountValue("");
+      setMinSpend("");
+      setExpiresAt("");
+      setSuccess("Saved on this device. It will sync when you are back online.");
+      return;
+    }
+
     setBusy(true);
 
     try {
@@ -71,6 +107,16 @@ function VendorPromoManager({ vendorId, vendorName, ownerUid }) {
 
   async function handleToggle(promo) {
     setError("");
+    setSuccess("");
+
+    if (!online) {
+      togglePromoActive(promo.id, !promo.active).catch((err) =>
+        setError(`Could not update promo: ${err.message}`),
+      );
+      setSuccess("Change saved on this device. It will sync when you are back online.");
+      return;
+    }
+
     try {
       await togglePromoActive(promo.id, !promo.active);
     } catch (err) {
@@ -81,6 +127,16 @@ function VendorPromoManager({ vendorId, vendorName, ownerUid }) {
   async function handleDelete(promo) {
     if (!window.confirm(`Delete promo code "${promo.code}"?`)) return;
     setError("");
+    setSuccess("");
+
+    if (!online) {
+      deletePromo(promo.id).catch((err) =>
+        setError(`Could not delete promo: ${err.message}`),
+      );
+      setSuccess("Delete saved on this device. It will sync when you are back online.");
+      return;
+    }
+
     try {
       await deletePromo(promo.id);
     } catch (err) {
@@ -94,6 +150,9 @@ function VendorPromoManager({ vendorId, vendorName, ownerUid }) {
       <p className="muted">
         Create discount codes students can apply at checkout for {vendorName}.
       </p>
+      {featureData?.promotionsHelp && (
+        <p className="muted">{featureData.promotionsHelp}</p>
+      )}
 
       <form className="form" onSubmit={handleCreate}>
         <label htmlFor="promo-code">Promo code</label>
@@ -170,6 +229,10 @@ function VendorPromoManager({ vendorId, vendorName, ownerUid }) {
         Your promo codes
       </h4>
 
+      {fromCache && (
+        <p className="cache-note">Saved copy from your last connection.</p>
+      )}
+
       {loading ? (
         <p className="muted">Loading promos…</p>
       ) : promos.length === 0 ? (
@@ -194,6 +257,11 @@ function VendorPromoManager({ vendorId, vendorName, ownerUid }) {
                       {promo.expiresAt ? ` · Expires: ${promo.expiresAt}` : ""}
                       {expired ? " (Expired)" : ""}
                     </p>
+                    {promo.pending && (
+                      <p className="pending-note" role="status">
+                        Waiting to send.
+                      </p>
+                    )}
                   </div>
 
                   <div className="order-actions">

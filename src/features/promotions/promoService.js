@@ -7,6 +7,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  getDocsFromCache,
   onSnapshot,
   query,
   serverTimestamp,
@@ -23,10 +24,12 @@ export function subscribeToVendorPromos(vendorId, onData, onError) {
 
   return onSnapshot(
     promosQuery,
+    { includeMetadataChanges: true },
     (snapshot) => {
       const promos = snapshot.docs.map((promoDoc) => ({
         id: promoDoc.id,
         ...promoDoc.data(),
+        pending: promoDoc.metadata.hasPendingWrites,
       }));
 
       promos.sort(
@@ -34,21 +37,17 @@ export function subscribeToVendorPromos(vendorId, onData, onError) {
           (b.createdAt?.toMillis?.() ?? 0) - (a.createdAt?.toMillis?.() ?? 0),
       );
 
-      onData(promos);
+      onData(promos, snapshot.metadata.fromCache);
     },
     onError,
   );
 }
 
-export async function createPromo({
-  vendorId,
-  vendorName,
-  ownerUid,
+export function validatePromoFields({
   code,
   discountType,
   discountValue,
   minSpend = 0,
-  expiresAt = "",
 }) {
   const normalizedCode = code.trim().toUpperCase();
 
@@ -66,16 +65,34 @@ export async function createPromo({
   }
 
   const numericMinSpend = Math.max(0, Number(minSpend) || 0);
+  return { normalizedCode, numericDiscount, numericMinSpend };
+}
 
-  // Prevent duplicate promo codes for the same vendor
-  const existingSnap = await getDocs(
-    query(collection(db, "promos"), where("code", "==", normalizedCode)),
-  );
-  const duplicate = existingSnap.docs.some(
-    (d) => d.data().vendorId === vendorId,
-  );
-  if (duplicate) {
-    throw new Error(`You already have a promo code named "${normalizedCode}".`);
+export async function createPromo({
+  vendorId,
+  vendorName,
+  ownerUid,
+  code,
+  discountType,
+  discountValue,
+  minSpend = 0,
+  expiresAt = "",
+  checkDuplicate = true,
+}) {
+  const { normalizedCode, numericDiscount, numericMinSpend } =
+    validatePromoFields({ code, discountType, discountValue, minSpend });
+
+  if (checkDuplicate) {
+    // Prevent duplicate promo codes for the same vendor while online
+    const existingSnap = await getDocs(
+      query(collection(db, "promos"), where("code", "==", normalizedCode)),
+    );
+    const duplicate = existingSnap.docs.some(
+      (d) => d.data().vendorId === vendorId,
+    );
+    if (duplicate) {
+      throw new Error(`You already have a promo code named "${normalizedCode}".`);
+    }
   }
 
   return addDoc(collection(db, "promos"), {
@@ -170,18 +187,30 @@ export function computeDiscountForCart(promo, cart) {
   };
 }
 
-export async function validateAndLookupPromo(rawCode, cart) {
+export async function validateAndLookupPromo(
+  rawCode,
+  cart,
+  { online = navigator.onLine } = {},
+) {
   const normalizedCode = rawCode.trim().toUpperCase();
   if (!normalizedCode) {
     throw new Error("Enter a promo code first.");
   }
 
-  const snap = await getDocs(
-    query(collection(db, "promos"), where("code", "==", normalizedCode)),
+  const promoQuery = query(
+    collection(db, "promos"),
+    where("code", "==", normalizedCode),
   );
+  const snap = online
+    ? await getDocs(promoQuery)
+    : await getDocsFromCache(promoQuery);
 
   if (snap.empty) {
-    throw new Error("Promo code not found.");
+    throw new Error(
+      online
+        ? "Promo code not found."
+        : "Promo code not found in saved offline data. Connect to check new codes.",
+    );
   }
 
   const matchingPromos = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
