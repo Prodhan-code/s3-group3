@@ -2,6 +2,7 @@
 // Owner: 2417377
 
 import { useState } from "react";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import { validateAndLookupPromo } from "./promoService.js";
 
 function PromoCheckoutBox({
@@ -11,6 +12,7 @@ function PromoCheckoutBox({
   onApplyPromo,
   onRemovePromo,
 }) {
+  const online = useOnlineStatus();
   const [codeInput, setCodeInput] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,7 +23,7 @@ function PromoCheckoutBox({
     setBusy(true);
 
     try {
-      const promo = await validateAndLookupPromo(codeInput, cart);
+      const promo = await validateAndLookupPromo(codeInput, cart, { online });
       onApplyPromo(promo);
       setCodeInput("");
     } catch (err) {
@@ -32,7 +34,13 @@ function PromoCheckoutBox({
   }
 
   return (
-    <div style={{ marginTop: "1rem", paddingTop: "0.75rem", borderTop: "1px solid #e4e7eb" }}>
+    <div
+      style={{
+        marginTop: "1rem",
+        paddingTop: "0.75rem",
+        borderTop: "1px solid #e4e7eb",
+      }}
+    >
       {appliedPromo ? (
         <div>
           <div className="row">
@@ -84,6 +92,12 @@ function PromoCheckoutBox({
             {busy ? "Checking…" : "Apply"}
           </button>
         </form>
+      )}
+
+      {!online && !appliedPromo && (
+        <p className="muted" style={{ marginTop: "0.4rem" }}>
+          Offline: checking saved promo codes on this device.
+        </p>
       )}
 
       {error && (
