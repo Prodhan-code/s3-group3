@@ -1,44 +1,24 @@
 // Feature: Ratings and reviews
 // Owner: 2320619
-import { useEffect, useState } from "react";
-import { collection, query, where, getDocs } from "firebase/firestore";
-import { db } from "../../firebase";
+import { useVendorReviews } from "./useVendorReviews.js";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 import VendorRating from "./VendorRating.jsx";
 import "./ReviewForm.css";
 
-// Dashboard section: overall rating + list of customer reviews
-// Usage: <VendorReviews vendorId={vendor.id} />
+// Vendor page / dashboard section: overall rating + list of reviews
+// Usage: <VendorReviews vendorId={id} title="Reviews" />
 export default function VendorReviews({ vendorId, title = "Customer reviews" }) {
-  const [reviews, setReviews] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    const q = query(collection(db, "reviews"), where("vendorId", "==", vendorId));
-    getDocs(q)
-      .then((snap) => {
-        if (!active) return;
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        // newest first (sorted here to avoid needing a Firestore index)
-        list.sort(
-          (a, b) => (b.createdAt?.seconds ?? 0) - (a.createdAt?.seconds ?? 0),
-        );
-        setReviews(list);
-      })
-      .catch((err) => {
-        console.error("Vendor reviews failed:", err);
-        if (active) setError("Could not load reviews.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [vendorId]);
+  const { reviews, fromCache, error } = useVendorReviews(vendorId);
+  const online = useOnlineStatus();
 
   return (
     <section className="card reviews-section" id="reviews">
       <h3>{title}</h3>
       <VendorRating vendorId={vendorId} />
 
+      {!online && fromCache && (
+        <p className="review-cache-note">Saved copy from your last visit.</p>
+      )}
       {error && <p className="field-error" role="alert">{error}</p>}
       {!error && reviews === null && <p className="muted">Loading reviews...</p>}
       {reviews?.length === 0 && <p className="muted">No reviews yet.</p>}
@@ -56,6 +36,9 @@ export default function VendorReviews({ vendorId, title = "Customer reviews" }) 
                 dateStyle: "medium",
               })}
             </p>
+            {r.pending && (
+              <small className="review-pending-note">Waiting to send</small>
+            )}
           </li>
         ))}
       </ul>
