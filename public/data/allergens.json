@@ -1,0 +1,4 @@
+{
+  "allergensHelp": "Halal status and allergen labels are set by each vendor. Offline, CampusEats shows the last saved copy; updates sync when you reconnect.",
+  "allergens": ["Nuts", "Dairy", "Eggs", "Seafood", "Gluten", "Soy"]
+}

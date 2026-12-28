@@ -2,8 +2,15 @@
 // Owner: 2518745
 
 import { ALLERGEN_OPTIONS } from "./allergenConstants.js";
+import { useAllergensData } from "./useAllergenData.js";
+import { useOnlineStatus } from "../../hooks/useOnlineStatus.js";
 
 function AllergenFilter({ excludedAllergens, onToggleAllergen, onClear }) {
+
+  const allergenData = useAllergensData();
+  const online = useOnlineStatus();
+  const options = allergenData?.allergens ?? ALLERGEN_OPTIONS;
+
   return (
     <div className="card" style={{ marginBottom: "1rem", padding: "0.85rem" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
@@ -16,7 +23,7 @@ function AllergenFilter({ excludedAllergens, onToggleAllergen, onClear }) {
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-        {ALLERGEN_OPTIONS.map((allergen) => {
+        {options.map((allergen) => {
           const active = excludedAllergens.includes(allergen);
           return (
             <label
@@ -43,6 +50,11 @@ function AllergenFilter({ excludedAllergens, onToggleAllergen, onClear }) {
           );
         })}
       </div>
+      {!online && (
+        <p className="cache-note" style={{ marginTop: "0.5rem", marginBottom: 0 }}>
+          {allergenData?.allergensHelp || "Offline: filtering saved menu items from your last visit."}
+        </p>
+      )}
     </div>
   );
 }
