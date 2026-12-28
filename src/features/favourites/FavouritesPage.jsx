@@ -5,7 +5,8 @@ import { useCart } from "../../hooks/useCart.js";
 
 export default function FavouritesPage() {
   const navigate = useNavigate();
-  const { uid, favourites, loading, toggleFavourite } = useFavourites();
+  const { uid, favourites, fromCache, loading, toggleFavourite } =
+    useFavourites();
   const { addToCart } = useCart();
 
   if (loading) {
@@ -30,6 +31,10 @@ export default function FavouritesPage() {
         </button>
       </div>
 
+      {fromCache && (
+        <p className="cache-note">Saved copy from your last visit.</p>
+      )}
+
       {!uid ? (
         <p className="muted">Please sign in to view your saved dishes.</p>
       ) : favourites.length === 0 ? (
@@ -42,6 +47,9 @@ export default function FavouritesPage() {
           {favourites.map((fav) => (
             <article key={fav.id} className="card">
               <h3>{fav.name}</h3>
+              {fav.pending && (
+                <small className="pending-note">Waiting to send</small>
+              )}
               <p className="muted">
                 {fav.shopName || fav.vendorName || fav.shopId}
               </p>
