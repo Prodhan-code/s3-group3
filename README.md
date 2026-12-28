@@ -39,3 +39,5 @@ Hosting URL: https://capstone-team-alpha.web.app
 | Opening hours and sold-out screen | Firestore cache | Saved copy; changes wait to send offline | 2411147 |
 | Promotions help data | promotions-data | StaleWhileRevalidate | 2417377 |
 | Promotions and promo codes | Firestore cache | Saved copy; cached lookup and queued changes offline | 2417377 |
+| Allergen and halal data | allergens-data | StaleWhileRevalidate | 2518745 |
+| Allergen filter and halal screen | Firestore cache | Saved copy; offline filtering and queued vendor edits | 2518745 |
