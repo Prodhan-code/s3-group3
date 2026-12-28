@@ -13,19 +13,21 @@ import { db } from "../../firebase"; // Adjust path if your firebase config is i
 
 export function subscribeToFavourites(uid, callback, onError) {
   if (!uid) {
-    callback([]);
+    callback([], { fromCache: false });
     return () => {};
   }
 
   const favColRef = collection(db, "users", uid, "favourites");
   return onSnapshot(
     favColRef,
+    { includeMetadataChanges: true },
     (snapshot) => {
       const items = snapshot.docs.map((docSnap) => ({
         id: docSnap.id,
         ...docSnap.data(),
+        pending: docSnap.metadata.hasPendingWrites,
       }));
-      callback(items);
+      callback(items, { fromCache: snapshot.metadata.fromCache });
     },
     (error) => {
       console.error("Failed to load favourites:", error);
@@ -34,23 +36,23 @@ export function subscribeToFavourites(uid, callback, onError) {
   );
 }
 
-export async function toggleFavouriteItem(uid, item, isCurrentlyFavourited) {
-  if (!uid || !item?.id) return;
+export function toggleFavouriteItem(uid, item, isCurrentlyFavourited) {
+  if (!uid || !item?.id) return Promise.resolve();
 
   const favDocRef = doc(db, "users", uid, "favourites", String(item.id));
 
   if (isCurrentlyFavourited) {
-    await deleteDoc(favDocRef);
-  } else {
-    await setDoc(favDocRef, {
-      menuItemId: String(item.id),
-      shopId: item.shopId || "",
-      shopName: item.shopName || "Vendor",
-      name: item.name || "Unnamed Dish",
-      price: Number(item.price || 0),
-      imageUrl: item.imageUrl || item.image || "",
-      createdAt: serverTimestamp(),
-      vendorOwnerUid: item.vendorOwnerUid || "",
-    });
+    return deleteDoc(favDocRef);
   }
+
+  return setDoc(favDocRef, {
+    menuItemId: String(item.id),
+    shopId: item.shopId || "",
+    shopName: item.shopName || "Vendor",
+    name: item.name || "Unnamed Dish",
+    price: Number(item.price || 0),
+    imageUrl: item.imageUrl || item.image || "",
+    createdAt: serverTimestamp(),
+    vendorOwnerUid: item.vendorOwnerUid || "",
+  });
 }
