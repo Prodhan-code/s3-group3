@@ -39,7 +39,7 @@ React 19 + Vite · React Router · Context API · Firebase Auth, Firestore, Host
 
 ## Releases
 - v1.0 (13 Dec): every shop + every feature (screen, data, rule)
-- v1.1 (28 Dec): installable, every feature works offline
+- v1.1 (31 Dec): installable, every feature works offline
 
 ## AI use
 See AI_USAGE.md (each member logs their own entries under their matric).
