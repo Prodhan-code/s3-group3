@@ -47,11 +47,11 @@ See AI_USAGE.md (each member logs their own entries under their matric).
 ## Offline behaviour (v1.1)
 | What                              | Handled by                  | Strategy / behaviour                                  | Owner      |
 | --------------------------------- | --------------------------- | ----------------------------------------------------- | ---------- |
-| App shell (HTML, JS, CSS, icons)  | Precache                    | Precache                                              | Setup lead |
-| Page URLs (/shop/:id, /orders)    | navigateFallback            | index.html                                            | Setup lead |
-| `/__/auth/` (Google sign-in)      | Denylist                    | Network only                                          | Setup lead |
-| Menu photos                       | menu-images                 | CacheFirst                                            | Setup lead |
-| Firestore data                    | Firestore cache             | Cached reads, queued writes                           | Setup lead |
+| App shell (HTML, JS, CSS, icons)  | Precache                    | Precache                                              | 2411147    |
+| Page URLs (/shop/:id, /orders)    | navigateFallback            | index.html                                            | 2411147    |
+| `/__/auth/` (Google sign-in)      | Denylist                    | Network only                                          | 2411147    |
+| Menu photos                       | menu-images                 | CacheFirst                                            | 2411147    |
+| Firestore data                    | Firestore cache             | Cached reads, queued writes                           | 2411147    |
 | Opening hours and sold-out data   | opening-hours-sold-out-data | StaleWhileRevalidate                                  | 2411147    |
 | Opening hours and sold-out screen | Firestore cache             | Saved copy; changes wait to send offline              | 2411147    |
 | Promotions help data              | promotions-data             | StaleWhileRevalidate                                  | 2417377    |
