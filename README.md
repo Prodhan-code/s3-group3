@@ -12,13 +12,13 @@ Live: https://capstone-team-alpha.web.app
 | 2518745 | Member     | Sedap Corner     | Allergen and halal info (2)     | `feature-allergens`                           | `src/features/allergens/`              |
 
 ## Features
-| Feature                         | Problem it solves (who it helps)                                                    | Screen / route                                        | Firestore data          | Offline strategy                                                                                      |
-| ------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------- |
-| Opening hours and sold out (12) | Students need accurate shop hours and item availability before ordering (students & vendors) | `/shop/:id`, Vendor dashboard                         | *(2411147 to confirm)*  | `StaleWhileRevalidate` (`opening-hours-sold-out-data`) + Firestore cache (saved copy; changes wait to send offline) |
-| Promotions (10)                 | Students can't discover or apply stall discounts at checkout; vendors manage codes (students & vendors) | `/shop/:id` (banner), Cart checkout, Vendor dashboard | `promos`                | `StaleWhileRevalidate` (`promotions-data`) + Firestore cache (saved copy; cached lookup and queued changes offline) |
-| Ratings and reviews (7)         | Students can't tell which stall is good (students & vendors)                        | `/shop/:id` *(2320619 to confirm vendor route)*       | *(2320619 to confirm)*  | `StaleWhileRevalidate` (`ratings-reviews-data`) + Firestore cache (saved copy; new reviews wait to send offline)    |
-| Favourites (9)                  | Students can't quickly save and revisit preferred stalls or items (students)        | Favourites page *(2416015 to confirm route)*          | *(2416015 to confirm)*  | `StaleWhileRevalidate` (`favourites-data`) + Firestore cache (saved copy, changes queued)             |
-| Allergen and halal info (2)     | Students need clear allergen and halal details before ordering (students & vendors) | *(2518745 to confirm route)*                          | *(2518745 to confirm)*  | `StaleWhileRevalidate` (`allergens-data`) + Firestore cache (saved copy; offline filtering and queued vendor edits) |
+| Feature                         | Problem it solves (who it helps)                                                                        | Screen / route                                        | Firestore data                                | Offline strategy                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Opening hours and sold out (12) | Students need accurate shop hours and item availability before ordering (students & vendors)            | `/shop/:id`, Vendor dashboard                         | `openHours`, `soldout` fields                 | `StaleWhileRevalidate` (`opening-hours-sold-out-data`) + Firestore cache (saved copy; changes wait to send offline)  |
+| Promotions (10)                 | Students can't discover or apply stall discounts at checkout; vendors manage codes (students & vendors) | `/shop/:id` (banner), Cart checkout, Vendor dashboard | `promos`                                      | `StaleWhileRevalidate` (`promotions-data`) + Firestore cache (saved copy; cached lookup and queued changes offline)  |
+| Ratings and reviews (7)         | Students can't tell which stall is good (students & vendors)                                            | `/shop/:id`, Vendor dashboard                         | `reviews`                                     | `StaleWhileRevalidate` (`ratings-reviews-data`) + Firestore cache (saved copy; new reviews wait to send offline)     |
+| Favourites (9)                  | Students can't quickly save and revisit preferred stalls or items (students)                            | Favourites page, `/shop/:id`                          | `users/{uid}/favourites`                      | `StaleWhileRevalidate` (`favourites-data`) + Firestore cache (saved copy, changes queued)                            |
+| Allergen and halal info (2)     | Students need clear allergen and halal details before ordering (students & vendors)                     | `/shop/:id` (menu badges & filter), Vendor dashboard  | `allergens`, `halal` fields on each menu item | `StaleWhileRevalidate` (`allergens-data`) + Firestore cache (saved copy; offline filtering and queued vendor edits)  |
 
 ## Run it
 1. git clone https://github.com/Prodhan-code/s3-group3.git && cd s3-group3
@@ -27,11 +27,12 @@ Live: https://capstone-team-alpha.web.app
 4. npm run dev
 
 ## Test accounts (for the demo; passwords shared privately)
-| Role    | Email                      |
-| ------- | -------------------------- |
-| Admin   | admin@test.com |
-| Vendor  | vendor-2411147@test.com  |
-| Student | student@test.com |
+| Role             | Email                   |
+| ---------------- | ----------------------- |
+| Admin            | admin@test.com          |
+| Vendor (2411147) | vendor-2411147@test.com |
+| Vendor (2417377) | vendor-2417377@test.com |
+| Student          | student@test.com        |
 
 ## Tech
 React 19 + Vite · React Router · Context API · Firebase Auth, Firestore, Hosting · vite-plugin-pwa (Workbox)
